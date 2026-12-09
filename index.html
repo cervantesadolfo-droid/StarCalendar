@@ -3,7 +3,7 @@
 <title>Family Star Chart</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Star Chart"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#241a62"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-180.png">
 <meta name="claude:search" content="A behaviour star chart for a child that keeps everything on the device, with a school-year progress report. Grown-ups tap goals like homework, a green note from school or brushing teeth to add stars, tap behaviours that need work to take stars away, and a weekly sticker grid sits beside a star jar that fills toward each reward. Sections fold open and closed, and sections, star values and rewards are all editable in Settings, and a PIN keeps changes to grown-ups. It has a night-sky look with a rainbow bubble-letter title, bunting, a rocket and a planet, pastel day columns and white sticker boxes with dashed star outlines. Also called a reward chart, sticker chart, token board or chore chart.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE everyday, warm, kid-readable but tidy for parents
    IDEA the fridge sticker chart: gold stars stuck on, a reward ladder filling up
@@ -302,6 +302,22 @@ table.ptab{min-width:0}
 <dialog id="dlg"></dialog>
 <div id="burst" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
+<script>
+/* Shows a readable message instead of "Loading…" if the chart can't start (older iPads). Plain ES5 on purpose. */
+(function(){
+ var shown=false;
+ function show(msg){
+  if(shown)return;shown=true;
+  var m=document.getElementById('main');if(!m)return;
+  var t=String(msg)+'\n'+navigator.userAgent;
+  m.innerHTML='<div class="card"><h2>The star chart couldn\u2019t start</h2><p>Take a screenshot of this box and send it to Claude.</p><pre style="white-space:pre-wrap;font-size:13px;background:rgba(0,0,0,.25);padding:10px;border-radius:10px">'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre></div>';
+ }
+ window.__starFail=show;
+ window.addEventListener('error',function(e){show('Error: '+(e.message||'unknown')+' (line '+(e.lineno||'?')+':'+(e.colno||'?')+')'+(e.error&&e.error.stack?'\n'+String(e.error.stack).slice(0,600):''))});
+ window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('Promise error: '+(r&&r.message?r.message:r))});
+ setTimeout(function(){if(!window.__starOK)show('Timed out: the chart code never finished starting.')},8000);
+})();
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -660,6 +676,7 @@ try{const j=JSON.parse(localStorage.getItem('starchart')||'null');if(j&&j.cfg)S=
 if(!S.cfg)S.cfg=norm(Object.assign({},STARTER,{sample:false}));
 render(true);
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+window.__starOK=true;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

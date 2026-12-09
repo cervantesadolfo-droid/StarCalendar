@@ -1,7 +1,7 @@
 // Keeps the star chart working on the iPad without internet.
 // Pages and files are fetched fresh when online and fall back to the saved copy when offline.
 // Star data itself never goes through here: it stays in the iPad's local storage.
-const CACHE = 'star-chart-v1';
+const CACHE = 'star-chart-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
