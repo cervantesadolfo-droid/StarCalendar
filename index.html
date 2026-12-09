@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Star Chart</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Star Chart"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#241a62"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-180.png">
+<meta name="claude:search" content="A behaviour star chart for a child that keeps everything on the device, with a school-year progress report. Grown-ups tap goals like homework, a green note from school or brushing teeth to add stars, tap behaviours that need work to take stars away, and a weekly sticker grid sits beside a star jar that fills toward each reward. Sections fold open and closed, and sections, star values and rewards are all editable in Settings, and a PIN keeps changes to grown-ups. It has a night-sky look with a rainbow bubble-letter title, bunting, a rocket and a planet, pastel day columns and white sticker boxes with dashed star outlines. Also called a reward chart, sticker chart, token board or chore chart.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm, kid-readable but tidy for parents
+   IDEA the fridge sticker chart: gold stars stuck on, a reward ladder filling up
+   PICTURE a big gold star with the running total, beside rewards with meters
+   COLOUR white ground, deep blue band, sticker gold, soft red for "needs work"
+   TYPE Baloo 2 display + Nunito text
+   LAYOUT blue header with tabs; total + rewards, then tappable sections; one column on phones */
+:root{color-scheme:dark;--bg:#1d1650;--panel:rgba(255,255,255,.09);--line:rgba(255,255,255,.2);--ink:#ffffff;--mute:#d5ccff;--btn:#7c5cff;--band:transparent;--bandink:#ffffff;--sky:#8ecbff;--glass:#eef4ff;--orange:#ffb347;--star:#ffd23f;--starink:#3a2500;--bad:#ff6b8b;--badbg:rgba(255,107,139,.13);--now:rgba(255,210,63,.18)}
+
+
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:22px}
+header{background:var(--band);color:var(--bandink);padding:12px max(16px,3vw) 0}
+.hrow{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px}
+.hrow h1{padding-bottom:10px}
+.hrow>.nav{padding-bottom:8px;order:2}
+
+
+h1{font-size:clamp(28px,4vw,40px)}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tabs button{border:0;background:transparent;color:var(--bandink);font:800 17px Nunito,sans-serif;padding:12px 18px;border-radius:14px 14px 0 0;min-height:48px;cursor:pointer;flex:none}
+.tabs button[aria-current]{background:var(--bg);color:var(--ink)}
+.lock{display:flex;align-items:center;gap:8px;border:2px solid currentColor;background:transparent;color:var(--bandink);font:800 15px Nunito,sans-serif;border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+.lock.on{background:var(--orange);color:#3a1f00;border-color:var(--orange)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,3vw) 64px}
+.note{background:var(--panel);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:15px;color:var(--mute)}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;font:800 16px Nunito,sans-serif;background:var(--btn);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--ink)}
+.btn.warn{background:var(--bad);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.ic{min-height:40px;width:40px;padding:0;font-size:18px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.bar1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:700 15px Nunito,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--btn);background:var(--panel)}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:stretch}
+.bal{background:var(--sky);color:#12304f;border-radius:22px;padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;align-content:center}
+.bal svg{width:clamp(90px,14vw,140px);height:auto}
+.big{font:800 clamp(64px,10vw,108px)/.9 "Baloo 2",sans-serif}
+.bal p{grid-column:1/-1;margin:8px 0 0;font-weight:800;font-size:18px}
+.card{background:var(--panel);border-radius:20px;padding:18px}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rw:last-child{border-bottom:0}
+.rw b{font-size:17px}
+.meter{grid-column:1/-1;height:16px;background:var(--bg);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--star);border-radius:99px;transition:width .5s}
+.ready{background:var(--star);color:var(--starink);border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
+.need{color:var(--mute);font-weight:700;white-space:nowrap;font-size:14px}
+.secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:24px}
+.sec h3{margin-bottom:10px}
+.sec.lose{background:var(--badbg)}
+.sec.lose h3{color:var(--bad)}
+.items{display:grid;gap:8px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;width:100%;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 17px/1.2 Nunito,sans-serif;text-align:left}
+button.item{cursor:pointer}
+button.item:active{transform:scale(.97)}
+.item .r{display:flex;align-items:center;gap:8px;flex:none}
+.pts{background:var(--star);color:var(--starink);border-radius:999px;padding:2px 10px;white-space:nowrap;font-weight:800}
+.pts.neg{background:var(--bad);color:#fff}
+.today{font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.block{margin-top:28px}
+.block h3{margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--mute)}
+tr.sh td{font-weight:800;color:var(--mute);font-size:14px;padding-top:14px}
+td.now,th.now{background:var(--now)}
+td svg{width:18px;height:18px;vertical-align:-3px}
+.minus{color:var(--bad);font-weight:800}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.hist .d{color:var(--mute);font-size:14px;white-space:nowrap}
+.empty{color:var(--mute)}
+.set{display:grid;gap:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.shead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.scard{background:var(--panel);border-radius:20px;padding:16px;border:2px solid transparent}
+.scard.lose{border-color:var(--bad)}
+input,select{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=number]{width:76px}
+.grow{flex:1 1 160px}
+.savebar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+dialog{border:0;border-radius:22px;padding:0;width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(8,12,35,.55)}
+.dlg{padding:20px;display:grid;gap:12px;text-align:center}
+.pin{display:flex;gap:12px;justify-content:center;margin:6px 0}
+.pin i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+.pin i.f{background:var(--ink)}
+.pin.no{animation:shake .35s}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
+.pad button{height:64px;border-radius:16px;border:0;background:var(--panel);color:var(--ink);font:800 26px "Baloo 2",sans-serif;cursor:pointer}
+#burst{position:fixed;top:0;left:0;right:0;bottom:0;display:grid;place-items:center;pointer-events:none;z-index:9}
+#burst div{opacity:0;display:grid;place-items:center;color:var(--starink);font:800 54px "Baloo 2",sans-serif}
+#burst div>*{grid-area:1/1}
+#burst svg{width:220px;height:220px}
+#burst .neg{width:150px;height:150px;border-radius:50%;background:var(--bad);color:#fff}
+#burst .go{animation:pop 1.2s ease-out}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;max-width:calc(100vw - 32px);z-index:10;min-height:52px}
+#toast.on{opacity:1;pointer-events:auto}
+#toast .btn{background:var(--star);color:var(--starink)}
+.daybar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:24px;padding:10px 14px;border-radius:18px;background:var(--panel)}
+.daybar.past{background:var(--orange);color:#3a1f00}
+.daybar.past .btn.ghost{background:rgba(58,31,0,.14);color:#3a1f00}
+.daybar .dl{display:grid;line-height:1.1;min-width:150px}
+.daybar .dl span{font-size:14px;font-weight:700}
+.daybar .dl b{font:800 26px "Baloo 2",sans-serif}
+.daybar .btn:disabled{opacity:.35}
+.stepper{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:10px;margin:6px 0}
+.stepper .btn{height:72px;font-size:34px;border-radius:18px;padding:0}
+.stepper .btn:disabled{opacity:.35}
+td.cell{cursor:pointer;padding:12px 6px}
+td.cell:hover{outline:2px solid var(--line);outline-offset:-2px}
+td.fut{opacity:.45}
+.bk{background:rgba(18,48,79,.14);color:#12304f}
+.rw .btn{background:var(--orange);color:#3a1f00}
+.top2{display:grid;gap:20px}
+.chart{padding:18px 18px 12px;border-top:8px solid var(--sky)}
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.chead h2{font-size:clamp(28px,3.2vw,38px)}
+.wk{font-weight:800;color:var(--mute)}
+.chart .daybar{margin:0 0 10px}
+table.sticker{min-width:560px}
+.sticker th{padding:6px 4px;font-size:14px;color:var(--mute);line-height:1.1}
+.sticker th span{display:block;font-weight:700}
+.sticker th b{display:block;font:800 22px "Baloo 2",sans-serif;color:var(--ink)}
+.sticker td{padding:6px 4px;height:46px;border-bottom:1px dashed var(--line)}
+.sticker td:first-child{font-weight:700;font-size:15px;line-height:1.2;min-width:150px}
+.sticker tr.sh td{height:auto;border-bottom:0;padding:12px 4px 2px;font:800 16px "Baloo 2",sans-serif;color:var(--btn)}
+.sticker tr.sh.lose td{color:var(--bad)}
+.sticker tr.tot td{border-bottom:0;font-weight:800}
+.stk{display:inline-block}
+.sticker td svg{width:24px;height:24px;vertical-align:-5px}
+.rew{display:grid;gap:12px;align-content:start;border-top:8px solid var(--orange)}
+.rbody{display:grid;grid-template-columns:minmax(120px,150px) minmax(0,1fr);gap:12px;align-items:center}
+.jar{position:relative}
+.jar svg{display:block;width:100%;height:auto;overflow:visible}
+#jfill{transform-box:fill-box;transform-origin:50% 100%}
+.tk{font:800 14px Nunito,sans-serif;fill:var(--mute)}
+.tk.ok{fill:var(--ink)}
+.jnum{position:absolute;left:9%;width:64%;top:28%;text-align:center;color:#12304f;display:grid;line-height:1}
+.jnum b{font:800 clamp(44px,5vw,58px)/.95 "Baloo 2",sans-serif}
+.jnum span{font-size:13px;font-weight:800}
+.rings{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center}
+.rg svg{width:44px;height:44px;color:var(--mute)}
+.rg.ok svg{color:var(--ink)}
+.rg b{display:block;font-size:15px;line-height:1.2}
+.rg .btn{margin-top:4px;background:var(--orange);color:#3a1f00;white-space:nowrap}
+.msg{margin:0;font-weight:800}
+.sechead{margin:28px 0 12px}
+.secs{margin-top:0}
+.shd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t c" "s c";align-items:center;gap:0 10px;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
+.shd h3{grid-area:t;margin:0}
+.shd .sum{grid-area:s;color:var(--mute);font-size:14px;font-weight:700}
+.chev{grid-area:c;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bg);font-size:20px;transition:transform .2s}
+.shd[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.sec .items{margin-top:12px}
+.recent{margin-top:16px}
+.recent .hist{margin-top:8px}
+@media(min-width:900px){
+ .wrap{padding-top:14px}
+ .top2{grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);align-items:start}
+ .rew{position:-webkit-sticky;position:sticky;top:12px}
+ .secs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .sec{padding:14px}
+ .item{min-height:56px;padding:8px 12px}
+ .note{margin-bottom:12px}
+}
+@media(max-width:420px){.rbody{grid-template-columns:110px minmax(0,1fr)}}
+#burst .win svg{width:300px;height:300px}
+#burst .win span{font-size:40px;max-width:200px;text-align:center;line-height:1}
+@keyframes pop{0%{opacity:0;transform:scale(.3) rotate(-20deg)}25%{opacity:1;transform:scale(1.1) rotate(4deg)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){#burst .go,.pin.no{animation:none}.meter i{transition:none}}
+@media(max-width:900px){.sg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tabs button{padding:10px 14px;font-size:16px}.item{font-size:16px}}
+/* Space theme (from the family's reference chart): night sky, rainbow bubble title, pastel day pills, white sticker boxes */
+html{background:#160f40}
+body{background:transparent}
+#sky{position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;background:radial-gradient(1100px 600px at 12% 0%,#5d3bb0 0%,rgba(93,59,176,0) 62%),radial-gradient(900px 620px at 100% 35%,#1f6c9c 0%,rgba(31,108,156,0) 58%),radial-gradient(900px 520px at 40% 100%,#7a2d92 0%,rgba(122,45,146,0) 62%),linear-gradient(180deg,#241a62,#150e3c)}
+#sky svg{position:absolute;top:0;left:0;width:100%;height:100%}
+header{background:transparent;padding:0 max(16px,3vw) 4px}
+.bunting{display:block;width:100%;height:28px;margin:0 auto}
+.hrow{align-items:center;gap:8px 14px}
+.deco{width:66px;height:66px;flex:none}
+.ttl{display:grid;justify-items:center;gap:4px;padding:2px 0 6px}
+h1.rain{font:800 clamp(34px,4.4vw,52px)/1 "Baloo 2",Nunito,sans-serif;letter-spacing:.01em;padding:0;text-shadow:2px 0 0 #fff,-2px 0 0 #fff,0 2px 0 #fff,0 -2px 0 #fff,2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 5px 0 #3b2a8a}
+h1.rain .w{display:inline-block;white-space:nowrap}
+.ribbon{background:#fff3c4;color:#6a3d00;font:800 16px/1 "Baloo 2",sans-serif;padding:6px 26px 5px;box-shadow:0 3px 0 #d9a93a;-webkit-clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.hctl{margin-left:auto;display:grid;gap:8px;justify-items:end}
+.tabs{gap:8px}
+.tabs button{border-radius:999px;background:rgba(255,255,255,.12);color:#fff;min-height:44px;padding:0 20px}
+.tabs button[aria-current]{background:#fff;color:#2a1d5c}
+.lock{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+.lock.on{background:var(--orange);color:#3a1f00;border-color:var(--orange)}
+.card{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16)}
+.chart{background:rgba(22,14,66,.55);border:2px solid rgba(255,255,255,.2)}
+.chead{flex-wrap:wrap;align-items:center}
+.chead h2{color:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.cloud{background:#fff;color:#2a1d5c;border-radius:999px;padding:6px 16px;font-weight:800;box-shadow:inset 0 -3px 0 #cfe3ff,0 0 0 3px rgba(207,227,255,.35)}
+.cloud small{color:#6b5f99;font-size:13px;font-weight:800;margin-right:6px}
+.daybar{background:rgba(255,255,255,.1)}
+.daybar .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+table.sticker{border-collapse:separate;border-spacing:4px;min-width:600px}
+.sticker th,.sticker td{border:0;padding:0;height:auto}
+td.now,th.now{background:none}
+td.cell:hover{outline:none}
+.pill{display:block;border-radius:10px;padding:6px 4px;color:#2a1d5c;font:800 14px/1.05 "Baloo 2",sans-serif;text-align:center}
+.pill.day b{display:block;font-size:20px;color:#2a1d5c}
+.pill.tg{background:#bfe3ff}
+.pill.tg2{background:#fff}
+th.now .pill{box-shadow:0 0 0 3px #fff,0 0 14px rgba(255,214,63,.8)}
+.task{display:flex;align-items:center;min-height:50px;border-radius:12px;padding:6px 10px;color:#2a1d5c;font-weight:800;font-size:14px;line-height:1.2;text-align:left}
+.box{height:46px;border-radius:12px;background:#fff;border:2.5px solid var(--dc,#e6defc);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 1px;color:#2a1d5c;font-weight:800;transition:transform .15s}
+td.cell:hover .box{transform:translateY(-2px)}
+td.cell:active .box{transform:scale(.94)}
+td.now .box{box-shadow:0 0 0 3px #fff6b0,0 0 12px rgba(255,214,63,.65)}
+.box .gs{width:30px;height:30px}
+.sticker td .box svg.gs{width:30px;height:30px}
+.box .minus,.box.minus{color:#d9304f}
+.box.tot{border-color:#fff;font:800 18px "Baloo 2",sans-serif}
+.box.tot.gold{background:#ffd23f;border-color:#ffd23f;color:#3a2500}
+.sticker tr.sh td{padding:10px 4px 0;color:#ffe066;font:800 17px "Baloo 2",sans-serif}
+.sticker tr.sh.lose td{color:#ff9db2}
+.sticker td:first-child{min-width:118px}
+.task{font-size:13px}
+@media(min-width:900px){.top2{grid-template-columns:minmax(0,1fr) 300px}.chart{padding:14px 12px 10px}.rew{padding:14px}.rew .rbody{grid-template-columns:minmax(0,1fr)}.rew .jar{width:150px;justify-self:center}.rhead h2{font-size:26px}.mascot{width:42px;height:42px}.rings{gap:6px}}
+.chart .hint{color:var(--mute)}
+.paper{--bg:#fffaf0;--panel:#f3eeff;--ink:#2a1d5c;--mute:#6b5f99;--line:#e7defc;--btn:#6a4cff;--glass:#eef4ff;color:var(--ink);background:#fffaf0;border:0}
+dialog{--bg:#fffaf0;--panel:#f3eeff;--ink:#2a1d5c;--mute:#6b5f99;--line:#e7defc;--btn:#6a4cff}
+.rew{border:0;box-shadow:0 0 0 4px rgba(255,214,63,.5),0 10px 30px rgba(0,0,0,.35)}
+.rhead{display:flex;align-items:center;gap:10px}
+.rhead h2{color:#6a4cff}
+.mascot{width:52px;height:52px;flex:none}
+.jnum{color:#2a1d5c}
+.paper .bk{background:#efe7ff;color:#2a1d5c}
+.item{background:#fff;color:#2a1d5c;border-color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.item .today{color:#6b5f99}
+.pts.neg{background:#e8476a}
+.sec h3{color:#fff}
+.sec.lose{background:rgba(255,107,139,.13);border-color:rgba(255,157,178,.35)}
+.sec.lose h3{color:#ffb3c4}
+.chev{background:rgba(255,255,255,.15);color:#fff}
+.sechead h2{color:#fff}
+.note{background:rgba(255,255,255,.1)}
+.scard.lose{border-color:#ff9db2}
+input,select{background:rgba(255,255,255,.95);color:#2a1d5c;border-color:transparent}
+.savebar{background:rgba(22,14,66,.92)}
+#toast .btn{background:var(--orange);color:#3a1f00}
+@media(max-width:899px){.hctl{margin-left:0;justify-items:start;width:100%}.ttl{justify-items:start}}
+@media(max-width:600px){.deco{display:none}h1.rain{font-size:34px}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:14px 0}
+.kpi{display:grid;gap:4px;align-content:start}
+.kpi>span:first-child{font-weight:800;color:var(--mute)}
+.kpi b{font:800 46px/1 "Baloo 2",sans-serif;color:#ffe066}
+.kpi b.minus{color:#ff9db2}
+.kpi .sub{font-size:13px;color:var(--mute)}
+.chg{font-size:13px;font-weight:800}
+.chg.up{color:#8ef09a}
+.chg.down{color:#ffb3c4}
+.ax{font:700 12px Nunito,sans-serif;fill:#d5ccff}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+.key.g{background:#ffd23f}
+.key.p{background:#b9a6ff}
+table.ptab{min-width:0}
+.ptab th,.ptab td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px}
+.ptab .n{text-align:right;white-space:nowrap}
+.toplist{list-style:none;margin:0;padding:0}
+.toplist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.filepick{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.filepick input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer}
+</style></head><body>
+<div id="sky" aria-hidden="true"></div>
+<header>
+  <svg class="bunting" id="bunting" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="hrow">
+    <svg class="deco rocket" viewBox="0 0 80 80" aria-hidden="true"><path d="M14 66 Q4 76 2 78 Q6 70 12 60 Z" fill="#ff8a3d"/><path d="M18 62 Q10 70 8 74 Q14 66 22 58 Z" fill="#ffd23f"/><g transform="rotate(45 40 40)"><path d="M40 6 Q54 20 54 44 V58 H26 V44 Q26 20 40 6 Z" fill="#f4f1ff" stroke="#2a1d5c" stroke-width="2.5"/><path d="M40 6 Q50 16 52 26 H28 Q30 16 40 6 Z" fill="#ff5a6e" stroke="#2a1d5c" stroke-width="2.5"/><circle cx="40" cy="38" r="7" fill="#8ecbff" stroke="#2a1d5c" stroke-width="2.5"/><path d="M26 46 L16 60 H26 Z M54 46 L64 60 H54 Z" fill="#ff5a6e" stroke="#2a1d5c" stroke-width="2.5" stroke-linejoin="round"/><rect x="31" y="58" width="18" height="6" rx="2" fill="#9a8fd0" stroke="#2a1d5c" stroke-width="2.5"/></g></svg>
+    <div class="ttl"><h1 class="rain" id="ttl" aria-label="Family Star Chart">Family Star Chart</h1><div class="ribbon">Reach for the stars!</div></div>
+    <svg class="deco planet" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><ellipse cx="40" cy="44" rx="36" ry="9" fill="none" stroke="#ffd23f" stroke-width="4" transform="rotate(-14 40 44)"/><circle cx="40" cy="40" r="22" fill="url(#pg)" stroke="#2a1d5c" stroke-width="2.5"/><path d="M8 52 Q40 40 72 36" fill="none" stroke="#ffd23f" stroke-width="4" transform="rotate(-6 40 44)" stroke-linecap="round"/><circle cx="33" cy="38" r="2.6" fill="#2a1d5c"/><circle cx="47" cy="38" r="2.6" fill="#2a1d5c"/><path d="M34 45 Q40 50 46 45" fill="none" stroke="#2a1d5c" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="44" r="3" fill="#ff9eb5" opacity=".8"/><circle cx="51" cy="44" r="3" fill="#ff9eb5" opacity=".8"/></svg>
+    <div class="hctl"><div class="nav"><button class="lock" id="sndBtn" type="button" aria-pressed="true">Sound on</button><button class="lock" id="lockBtn" type="button"></button></div><nav class="tabs" id="tabs"><button type="button" data-v="stars">Star chart</button><button type="button" data-v="progress">Progress</button><button type="button" data-v="setup">Settings</button></nav></div>
+  </div>
+</header>
+<main class="wrap"><div id="note"></div><div id="main"><p class="empty">Loading the star chart…</p></div></main>
+<dialog id="dlg"></dialog>
+<div id="burst" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addD(x,-((x.getDay()+6)%7))};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const COL={Red:'#e4572e',Blue:'#3a5bff',Green:'#1f9e6e',Purple:'#9b5de5',Pink:'#e83f8f',Orange:'#f08a00',Teal:'#0096c7'};
+const STAR=(f='var(--star)')=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z" fill="${f}" stroke="#b07800" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+const GHOST=c=>`<svg class="gs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.2 1.2 6L12 16.6l-5.4 3 1.2-6-4.4-4.2 6-.7z" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="2.4 1.8" stroke-linejoin="round"/></svg>`;
+const MASCOT='<svg class="mascot" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l7.4 15.6 17 2-12.6 11.8 3.4 16.9L30 41.9l-15.2 8.4 3.4-16.9L5.6 21.6l17-2z" fill="#ffd23f" stroke="#b07800" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="27" r="2.6" fill="#2a1d5c"/><circle cx="36" cy="27" r="2.6" fill="#2a1d5c"/><path d="M24 33 Q30 39 36 33" fill="none" stroke="#2a1d5c" stroke-width="2.4" stroke-linecap="round"/><circle cx="19" cy="32" r="3" fill="#ff9eb5" opacity=".8"/><circle cx="41" cy="32" r="3" fill="#ff9eb5" opacity=".8"/></svg>';
+const LOCK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+const STARTER={kids:[{id:'k1',name:'Kid',color:'Orange'}],
+ sections:[
+  {id:'sc',name:'School',kind:'earn',items:[{id:'i1',label:'Good report from school',pts:3},{id:'i2',label:'Green note',pts:2},{id:'i3',label:'All smiles',pts:2}]},
+  {id:'sh',name:'Home & routines',kind:'earn',items:[{id:'i4',label:'Homework done',pts:2},{id:'i5',label:'Brushed teeth (morning)',pts:1},{id:'i6',label:'Brushed teeth (night)',pts:1},{id:'i7',label:'Bedtime routine on time',pts:1},{id:'i8',label:'Tidied up room',pts:1}]},
+  {id:'sb',name:'Behavior',kind:'earn',items:[{id:'i9',label:'Kind words & helping',pts:1},{id:'i10',label:'Listened the first time',pts:1}]},
+  {id:'sn',name:'Needs work',kind:'lose',items:[{id:'n1',label:'Not listening',pts:1},{id:'n2',label:'Rude words',pts:1},{id:'n3',label:'Tantrum',pts:2},{id:'n4',label:'Hitting or hurting',pts:3}]}],
+ rewards:[{id:'r1',label:'Pick what’s for dinner',cost:10},{id:'r2',label:'30 min extra screen time',cost:15},{id:'r3',label:'Stay up 20 min late on Friday',cost:20},{id:'r4',label:'Ice cream or park trip',cost:30},{id:'r5',label:'A small toy',cost:60}],pin:''};
+
+let S={cfg:null,stars:[]},db=null,mode='wait',parent=false,draft=null,lockT=null,slow=false,ro=false;
+let view=['setup','progress'].includes(location.hash.slice(1))?location.hash.slice(1):'stars',kidSel=null,arm=null;
+const arr=v=>Array.isArray(v)?v:[];
+function norm(c){c=c||{};
+ let kids=arr(c.kids),sections=arr(c.sections);
+ if(!kids.length&&arr(c.members).length)kids=c.members.filter(m=>m.kid).map(m=>({id:m.id,name:m.name,color:m.color}));
+ if(!sections.length&&arr(c.goals).length)sections=[{id:'sg',name:'Goals',kind:'earn',items:c.goals.map(g=>({id:g.id,label:g.label,pts:g.pts}))}];
+ return{kids,sections:sections.map(s=>({id:s.id||uid(),name:s.name||'',kind:s.kind==='lose'?'lose':'earn',items:arr(s.items)})),rewards:arr(c.rewards),pin:typeof c.pin==='string'?c.pin:'',sample:!!c.sample,schoolStart:c.schoolStart!=null&&c.schoolStart!==''?+c.schoolStart:7}}
+const cfg=()=>S.cfg||norm({});
+const kidOf=id=>cfg().kids.find(k=>k.id===id);
+const col=k=>COL[k&&k.color]||'#888';
+const findItem=id=>{for(const s of cfg().sections)for(const it of s.items)if(it.id===id)return{s,it};return null};
+let foldMap={};try{foldMap=JSON.parse(localStorage.getItem('starfold')||'{}')||{}}catch(e){}
+const isOpen=id=>Object.prototype.hasOwnProperty.call(foldMap,id)?!!foldMap[id]:id!=='_recent';
+const saveFold=()=>{try{localStorage.setItem('starfold',JSON.stringify(foldMap))}catch(e){}};
+let selDay=null;
+const curDay=()=>selDay||ymd(new Date());
+const tsFor=ds=>ds===ymd(new Date())?Date.now():pd(ds).getTime()+12*3600e3+(Date.now()%3600e3);
+const short=ds=>{const d=pd(ds);return `${WD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`};
+function balance(list){let b=0;list.slice().sort((a,c)=>(a.ts||0)-(c.ts||0)).forEach(s=>{b=Math.max(0,b+(+s.pts||0))});return b}
+
+function toast(t,undoId){const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span>`+(undoId?'<button class="btn sm" type="button">Undo</button>':'');
+ if(undoId)e.querySelector('button').onclick=()=>{delStar(undoId);e.classList.remove('on')};
+ e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),undoId?5000:2600)}
+function fail(e){if(e&&e.code==='invalid_argument'){ro=true;toast('You can view this chart but not change it.')}else toast('Couldn’t save. Check your connection and try again.')}
+function saveLocal(){try{localStorage.setItem('starchart',JSON.stringify(S))}catch(e){}}
+let cq=Promise.resolve();
+function saveCfg(c){S.cfg=c;draft=null;render(true);if(mode==='local')return saveLocal();cq=cq.then(()=>db.doc('family/config').set(c)).catch(fail)}
+function addStar(s){const id=uid();S.stars.unshift(Object.assign({id},s));render();if(mode==='local')saveLocal();else db.collection('stars').doc(id).set(s).catch(fail);return id}
+function delStar(id){S.stars=S.stars.filter(x=>x.id!==id);render();if(mode==='local')return saveLocal();db.collection('stars').doc(id).delete().catch(fail)}
+
+function render(force){
+ document.querySelectorAll('#tabs button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===view));
+ const lb=$('#lockBtn');lb.classList.toggle('on',parent);lb.innerHTML=LOCK+(parent?'Grown-up mode · Lock':'Grown-ups');
+ const n=[];
+ if(cfg().sample)n.push('Showing sample stars. Rename your child and clear the samples in Settings.');
+ if(S.stars.length>=10&&Date.now()-lastBackup()>30*864e5)n.push('Everything is stored only on this iPad. Save a backup now and then: Settings → Backup.');
+ if(slow)n.push('Still connecting… what you see may be out of date.');
+ if(ro)n.push('You can view this chart but not change it.');
+ $('#note').innerHTML=n.map(t=>`<div class="note">${t}</div>`).join('');
+ if(view==='setup'&&draft&&!force)return;
+ const m=$('#main');
+ if(!S.cfg){m.innerHTML=mode==='wait'?'<p class="empty">Loading the star chart…</p>':'<div class="card"><h2>Let’s set up the star chart</h2><p>Start with sections for school, home routines, behavior and things that need work. You can change everything in Settings.</p><button class="btn" data-a="starter">Set up the chart</button></div>';return}
+ m.innerHTML=view==='stars'?stars():view==='progress'?progress():setup();
+ const jf=view==='stars'&&m.querySelector('#jfill');
+ if(jf){const nf=+jf.dataset.f,of=lastFrac[kidSel];lastFrac[kidSel]=nf;
+  if(of!=null&&of!==nf&&!matchMedia('(prefers-reduced-motion: reduce)').matches){jf.style.transition='none';jf.style.transform=`scaleY(${of})`;jf.getBoundingClientRect();
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{jf.style.transition='transform .9s cubic-bezier(.3,1.35,.5,1)';jf.style.transform=`scaleY(${nf})`}))}}
+ const el=view==='stars'&&m.querySelector('#total');
+ if(el){const nb=+el.textContent,ob=lastBal[kidSel];lastBal[kidSel]=nb;
+  if(ob!=null&&ob!==nb&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t0=performance.now();el.textContent=ob;
+   const step=t=>{const k=Math.min(1,(t-t0)/600);el.textContent=Math.round(ob+(nb-ob)*k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}
+}
+const lastBal={},lastFrac={};
+
+function stars(){
+ const kids=cfg().kids;
+ if(!kids.length)return '<div class="card"><h2>No one on the chart yet</h2><p>Add your child in Settings.</p></div>';
+ if(!kids.some(k=>k.id===kidSel))kidSel=kids[0].id;
+ const k=kidOf(kidSel),mine=S.stars.filter(s=>s.who===kidSel),bal=balance(mine);
+ const tds=curDay(),real=ymd(new Date()),days=[...Array(7)].map((_,i)=>addD(monday(pd(tds)),i)),dss=days.map(ymd);
+ const wkLbl=dss.includes(real)?'This week':'Week of '+MON[days[0].getMonth()]+' '+days[0].getDate();
+ const sd=pd(tds),dayName=tds===real?'Today':tds===ymd(addD(new Date(),-1))?'Yesterday':`${WD[sd.getDay()]} ${MON[sd.getMonth()]} ${sd.getDate()}`;
+ const daybar=`<div class="daybar${tds===real?'':' past'}"><button class="btn ghost ic" data-a="day" data-n="-1" aria-label="Previous day">‹</button><div class="dl"><span>${tds===real?'Adding stars for':'Fixing a past day:'}</span><b>${dayName}</b></div><button class="btn ghost ic" data-a="day" data-n="1" aria-label="Next day"${tds===real?' disabled':''}>›</button><input type="date" id="dayPick" aria-label="Pick a day" max="${real}" value="${tds}">${tds===real?'':'<button class="btn sm" data-a="day" data-n="0">Back to today</button>'}</div>`;
+ const wk=mine.filter(s=>s.kind!=='redeem'&&dss.includes(s.date)),wUp=wk.filter(s=>s.pts>0).reduce((t,s)=>t+s.pts,0),wDn=-wk.filter(s=>s.pts<0).reduce((t,s)=>t+s.pts,0);
+ const rws=cfg().rewards.slice().sort((a,b)=>a.cost-b.cost),next=rws.find(r=>r.cost>bal);
+ const msg=rws.some(r=>r.cost<=bal)?(next?`A reward is ready! Or keep saving: ${next.cost-bal} more for “${esc(next.label)}”.`:'Every reward is ready!'):next?`${next.cost-bal} more stars until “${esc(next.label)}”!`:'Keep going!';
+ const pick=kids.length>1?`<div class="chips">${kids.map(m=>`<button class="chip" data-a="kid" data-id="${esc(m.id)}" aria-pressed="${m.id===kidSel}"><i class="dot" style="background:${col(m)}"></i>${esc(m.name)}</button>`).join('')}</div>`:'';
+
+ /* sticker chart: the focal point */
+ const cnt=(id,ds)=>mine.filter(x=>x.item===id&&x.date===ds).length;
+ const tilt=(a,b)=>((a*37+b*53)%28)-14;
+ const DC=['#ff9eb5','#ffb877','#ffe066','#9be59b','#8ecbff','#c7a6ff','#ffa3d1'],PC=['#ffd6e0','#d3ecff','#ffe2c6','#fff3ad','#d9f6cf','#e8ddff'];let rn=0;
+ const wkTot=it=>mine.filter(x=>x.item===it.id&&dss.includes(x.date)).reduce((t,x)=>t+(+x.pts||0),0);
+ const tbody=cfg().sections.map((s,si)=>`<tr class="sh${s.kind==='lose'?' lose':''}"><td colspan="9">${esc(s.name)}</td></tr>`+s.items.map((it,ii)=>{const wt=wkTot(it);return `<tr><td><span class="task" style="background:${PC[rn++%6]}">${esc(it.label)}</span></td>${dss.map((ds,di)=>{const c=cnt(it.id,ds);
+  const body=!c?'':s.kind==='lose'?`<span class="minus">−${c*Math.abs(+it.pts||0)}</span>`:(c<=3?[...Array(c)].map((_,j)=>`<span class="stk" style="transform:rotate(${tilt(ii+j,di+si)}deg)">${STAR()}</span>`).join(''):`<span class="stk">${STAR()}</span>×${c}`);
+  return `<td class="cell${ds===tds?' now':''}${ds>real?' fut':''}"${ds>real?'':` data-a="cell" data-id="${esc(it.id)}" data-d="${ds}" role="button" tabindex="0" aria-label="${esc(it.label)} on ${ds}"`}><div class="box" style="--dc:${DC[di]}">${body||(s.kind==='lose'?'':GHOST(DC[di]))}</div></td>`}).join('')}<td><div class="box tot${wt<0?' minus':''}">${wt?(wt>0?'':'−')+Math.abs(wt):''}</div></td></tr>`}).join('')).join('');
+ const net=ds=>mine.filter(s=>s.kind!=='redeem'&&s.date===ds).reduce((t,s)=>t+(+s.pts||0),0);
+ const tbl=`<div class="scroll"><table class="sticker"><thead><tr><th><span class="pill tg">Tasks &amp; goals</span></th>${days.map((d,di)=>`<th class="${ymd(d)===tds?'now':''}"><span class="pill day" style="background:${DC[di]}">${WD[d.getDay()]}<b>${d.getDate()}</b></span></th>`).join('')}<th><span class="pill tg2">Total</span></th></tr></thead><tbody>${tbody}<tr class="tot"><td><span class="task" style="background:#ffffff">Day total</span></td>${dss.map(ds=>{const v=net(ds);return `<td class="${ds===tds?'now':''}"><div class="box tot${v<0?' minus':''}">${v?(v>0?'+':'−')+Math.abs(v):''}</div></td>`}).join('')}<td><div class="box tot gold">${dss.reduce((t,ds)=>t+net(ds),0)}</div></td></tr></tbody></table></div>`;
+ const chart=`<section class="card chart"><div class="chead"><h2>Sticker chart</h2><div class="pills"><span class="cloud"><small>Name:</small>${esc(k.name)}</span><span class="cloud"><small>Week of:</small>${MON[days[0].getMonth()]} ${days[0].getDate()}</span></div></div>${daybar}${tbl}<p class="hint">Tap any square to add or remove stars on that day.</p></section>`;
+
+ /* rewards: a star jar that fills up, plus a ring per reward */
+ const max=Math.max(1,...rws.map(r=>+r.cost||0)),frac=Math.min(1,bal/max),B=262,H=216,JB='M28 46 H112 Q124 46 124 60 V246 Q124 262 108 262 H32 Q16 262 16 246 V60 Q16 46 28 46 Z';
+ const ticks=rws.map(r=>{const y=(B-H*Math.min(1,(+r.cost||0)/max)).toFixed(1),ok=bal>=r.cost;return `<line x1="112" x2="134" y1="${y}" y2="${y}" stroke="${ok?'#12304f':'var(--mute)'}" stroke-width="2.5" stroke-dasharray="${ok?'none':'4 3'}"/><text x="139" y="${(+y+5).toFixed(1)}" class="tk${ok?' ok':''}">${+r.cost}</text>`}).join('');
+ const jar=`<div class="jar"><svg viewBox="0 0 170 270" aria-hidden="true"><defs><clipPath id="jc"><path d="${JB}"/></clipPath><linearGradient id="jg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#f6a35a"/></linearGradient></defs>
+  <path d="${JB}" fill="var(--glass)"/><g clip-path="url(#jc)"><rect id="jfill" data-f="${frac}" x="0" y="${B-H}" width="140" height="${H}" fill="url(#jg)" style="transform:scaleY(${frac})"/></g>
+  <path d="M34 72 V210" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="${JB}" fill="none" stroke="#12304f" stroke-width="3"/>
+  <rect x="30" y="22" width="80" height="22" rx="7" fill="var(--orange)" stroke="#12304f" stroke-width="3"/>${ticks}</svg>
+  <div class="jnum"><b id="total">${bal}</b><span>${esc(k.name)}’s stars</span></div></div>`;
+ const C=2*Math.PI*18;
+ const rings=rws.slice().reverse().map(r=>{const c=+r.cost||1,ok=bal>=c,f=Math.min(1,bal/c);
+  return `<li class="rg${ok?' ok':''}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="22" cy="22" r="18" fill="none" stroke="${ok?'var(--orange)':'var(--star)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/><text x="22" y="${ok?28:26.5}" text-anchor="middle" font-size="${ok?17:13}" font-weight="800" fill="currentColor">${ok?'✓':c}</text></svg><div><b>${esc(r.label)}</b>${ok?`<button class="btn sm" data-a="redeem" data-id="${esc(r.id)}">${arm==='r'+r.id?'Tap again to trade':'Trade '+c+' ★'}</button>`:`<span class="need">${c-bal} more stars</span>`}</div></li>`}).join('')||'<li class="empty">Add rewards in Settings.</li>';
+ const rew=`<aside class="card rew paper"><div class="rhead">${MASCOT}<h2>Star milestones!</h2></div><div class="rbody">${jar}<ul class="rings">${rings}</ul></div><p class="msg">${wkLbl}: +${wUp}${wDn?` and −${wDn}`:''}. ${msg}</p><div class="nav"><button class="btn sm bk" data-a="custom" data-k="earn">+ Bonus stars</button><button class="btn sm bk" data-a="custom" data-k="lose">− Take stars</button></div></aside>`;
+
+ /* collapsible sections */
+ const secs=cfg().sections.map(s=>{const lose=s.kind==='lose',open=isOpen(s.id),ids=s.items.map(i=>i.id),dn=mine.filter(x=>x.date===tds&&ids.includes(x.item)).reduce((t,x)=>t+(+x.pts||0),0);
+  return `<section class="card sec${lose?' lose':''}"><button class="shd" data-a="fold" data-id="${esc(s.id)}" aria-expanded="${open}"><h3>${esc(s.name)}</h3><span class="sum">${s.items.length} ${s.items.length===1?'item':'items'}${dn?` · <b class="${dn<0?'minus':''}">${dn>0?'+':'−'}${Math.abs(dn)} ${tds===real?'today':'that day'}</b>`:''}</span><span class="chev" aria-hidden="true">▾</span></button>
+  ${open?`<div class="items">${s.items.map(it=>{const n=mine.filter(x=>x.item===it.id&&x.date===tds).length,p=Math.abs(+it.pts||0);
+   return `<button class="item" data-a="tap" data-id="${esc(it.id)}"><span>${esc(it.label)}</span><span class="r">${n?`<span class="today">×${n}</span>`:''}<span class="pts${lose?' neg':''}">${lose?'−':'+'}${p}</span></span></button>`}).join('')||'<p class="empty">No items yet.</p>'}</div>`:''}</section>`}).join('');
+ const ro=isOpen('_recent');
+ const hist=mine.slice(0,15).map(s=>{const d=pd(s.date);return `<li><span class="d">${WD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}</span><span>${s.kind==='redeem'?'Traded for ':''}${esc(s.label)}</span><b class="${s.pts<0?'minus':''}">${s.pts>0?'+':'−'}${Math.abs(+s.pts||0)}</b><button class="btn ghost sm" data-a="undo" data-id="${esc(s.id)}">${arm==='u'+s.id?'Remove?':'Undo'}</button></li>`}).join('')||'<li><span></span><span class="empty">No stars yet. The first one is the best one!</span></li>';
+
+ return `${pick}<div class="top2">${chart}${rew}</div>
+ <div class="bar1 sechead"><div><h2>Earn &amp; lose stars</h2><p class="hint" style="margin:2px 0 0">${parent?'Grown-up mode is on: every tap counts right away.':'Tap an item to add or take away stars. A grown-up enters the PIN once.'}</p></div><div class="nav"><button class="btn ghost sm" data-a="foldall" data-v="1">Open all</button><button class="btn ghost sm" data-a="foldall" data-v="0">Close all</button></div></div>
+ <div class="secs">${secs}</div>
+ <section class="card sec recent"><button class="shd" data-a="fold" data-id="_recent" aria-expanded="${ro}"><h3>Recent activity</h3><span class="sum">${mine.length} ${mine.length===1?'entry':'entries'}</span><span class="chev" aria-hidden="true">▾</span></button>${ro?`<ul class="hist">${hist}</ul>`:''}</section>`;
+}
+
+function setup(){
+ if(!parent){const c=cfg();return `<div class="note">Unlock Grown-ups mode (top right) to change sections, star values, rewards and the PIN.</div><div class="cols">${c.sections.map(s=>`<div class="scard${s.kind==='lose'?' lose':''}"><h3>${esc(s.name)}</h3>${s.items.map(it=>`<div class="row"><span class="grow">${esc(it.label)}</span><span class="pts${s.kind==='lose'?' neg':''}">${s.kind==='lose'?'−':'+'}${Math.abs(+it.pts||0)}</span></div>`).join('')}</div>`).join('')}<div class="scard"><h3>Rewards</h3>${c.rewards.map(r=>`<div class="row"><span class="grow">${esc(r.label)}</span><b>${+r.cost||0} ★</b></div>`).join('')}</div></div>`}
+ if(!draft)draft=JSON.parse(JSON.stringify(cfg()));
+ const d=draft,opt=v=>Object.keys(COL).map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('');
+ const L=d.sections.length;
+ return `<div class="savebar"><div class="bar1" style="margin:0"><h2>Settings</h2><div class="nav"><button class="btn ghost" data-a="discard">Undo changes</button><button class="btn" data-a="savefam">Save changes</button></div></div></div><div class="set" style="margin-top:16px">
+ <div class="cols">${d.sections.map((s,si)=>`<div class="scard${s.kind==='lose'?' lose':''}"><div class="shead"><input class="grow" aria-label="Section name" data-f="sections.${si}.name" value="${esc(s.name)}" placeholder="Section name"><select aria-label="Section type" data-f="sections.${si}.kind"><option value="earn"${s.kind==='earn'?' selected':''}>Earns stars</option><option value="lose"${s.kind==='lose'?' selected':''}>Loses stars</option></select></div>
+  <div class="nav" style="margin-bottom:6px"><button class="btn ghost ic" data-a="mv" data-l="sections" data-i="${si}" data-n="-1" aria-label="Move section up"${si?'':' disabled'}>↑</button><button class="btn ghost ic" data-a="mv" data-l="sections" data-i="${si}" data-n="1" aria-label="Move section down"${si<L-1?'':' disabled'}>↓</button><button class="btn ghost sm" data-a="rm" data-l="sections" data-i="${si}">${arm==='rs'+si?'Tap again to delete section':'Delete section'}</button></div>
+  ${s.items.map((it,ii)=>`<div class="row"><input class="grow" aria-label="Item" data-f="sections.${si}.items.${ii}.label" value="${esc(it.label)}" placeholder="What earns or loses stars"><span>${s.kind==='lose'?'−':'+'}</span><input type="number" min="1" max="50" aria-label="Stars" data-f="sections.${si}.items.${ii}.pts" value="${Math.abs(+it.pts||1)}"><button class="btn ghost ic" data-a="mv" data-l="sections.${si}.items" data-i="${ii}" data-n="-1" aria-label="Move up"${ii?'':' disabled'}>↑</button><button class="btn ghost ic" data-a="mv" data-l="sections.${si}.items" data-i="${ii}" data-n="1" aria-label="Move down"${ii<s.items.length-1?'':' disabled'}>↓</button><button class="btn ghost ic" data-a="rm" data-l="sections.${si}.items" data-i="${ii}" aria-label="Remove item">✕</button></div>`).join('')}
+  <button class="btn ghost sm" style="margin-top:10px" data-a="additem" data-i="${si}">+ Item</button></div>`).join('')}
+  <div class="scard"><h3>Add a section</h3><p class="empty">For example Sports, Chores or Manners.</p><div class="nav"><button class="btn ghost" data-a="addsec" data-k="earn">+ Section that earns stars</button><button class="btn ghost" data-a="addsec" data-k="lose">+ Section that loses stars</button></div></div></div>
+ <div class="cols">
+ <div class="scard"><h3>Rewards</h3><p class="empty">Shown from cheapest to most expensive.</p>${d.rewards.map((r,i)=>`<div class="row"><input class="grow" aria-label="Reward" data-f="rewards.${i}.label" value="${esc(r.label)}"><input type="number" min="1" max="999" aria-label="Cost in stars" data-f="rewards.${i}.cost" value="${+r.cost||1}"><span>★</span><button class="btn ghost ic" data-a="rm" data-l="rewards" data-i="${i}" aria-label="Remove reward">✕</button></div>`).join('')}<button class="btn ghost sm" style="margin-top:10px" data-a="addrow" data-l="rewards">+ Reward</button></div>
+ <div class="scard"><h3>Kids on the chart</h3>${d.kids.map((m,i)=>`<div class="row"><i class="dot" style="background:${col(m)}"></i><input class="grow" aria-label="Name" data-f="kids.${i}.name" value="${esc(m.name)}"><select aria-label="Colour" data-f="kids.${i}.color">${opt(m.color)}</select><button class="btn ghost ic" data-a="rm" data-l="kids" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')}<button class="btn ghost sm" style="margin-top:10px" data-a="addrow" data-l="kids">+ Kid</button>
+ <h3 class="block">Grown-ups PIN</h3><p class="empty">Four digits that keep the star buttons and Settings for grown-ups. It’s a kid gate, not a password.</p><input inputmode="numeric" maxlength="4" pattern="[0-9]*" aria-label="PIN" data-f="pin" value="${esc(d.pin)}" placeholder="No PIN set">
+ <h3 class="block">School year</h3><p class="empty">The Progress report groups stars by school year.</p><label class="ck">Starts in <select aria-label="School year starts in" data-f="schoolStart">${MON.map((n,i)=>`<option value="${i}"${+d.schoolStart===i?' selected':''}>${['January','February','March','April','May','June','July','August','September','October','November','December'][i]}</option>`).join('')}</select></label>
+ <h3 class="block">Backup</h3><p class="empty">Everything lives only on this iPad. Save a backup to Files or AirDrop it to a parent’s phone now and then. Last backup: ${lastBackup()?short(ymd(new Date(lastBackup()))):'never'}.</p><div class="nav"><button class="btn" data-a="export">Save a backup</button><label class="btn ghost filepick">Restore from backup<input type="file" id="importFile" accept="application/json,.json"></label></div>
+ <h3 class="block">Star history</h3>${cfg().sample?`<p class="empty">Removes the example stars and keeps everything else.</p><button class="btn warn" data-a="clearsample">${arm==='cs'?'Tap again to remove samples':'Remove sample stars'}</button>`:`<p class="empty">Clears every star and trade and starts the total from 0. This can’t be undone.</p><button class="btn warn" data-a="clearall">${arm==='ca'?'Tap again to clear all history':'Start fresh'}</button>`}</div></div></div>`;
+}
+
+function needParent(fn){if(parent){bump();fn();return}if(!cfg().pin){parent=true;bump();render(true);fn();toast('Tip: set a PIN in Settings so only grown-ups can change stars.');return}openPin(fn)}
+function openPin(after){
+ const dl=$('#dlg');let v='';
+ dl.innerHTML=`<div class="dlg"><h2>Grown-ups only</h2><p class="empty" style="margin:0">Enter the 4-digit PIN</p><div class="pin" id="pd"></div><div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button type="button" data-k="${k}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('')}</div><div class="nav" style="justify-content:center"><button type="button" class="btn ghost" id="px">Cancel</button></div></div>`;
+ const show=()=>{dl.querySelector('#pd').innerHTML=[0,1,2,3].map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('')};show();
+ dl.querySelector('#px').onclick=()=>dl.close();
+ dl.querySelector('.pad').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;v=k==='⌫'?v.slice(0,-1):(v+k).slice(0,4);show();
+  if(v.length===4){if(v===cfg().pin){parent=true;bump();dl.close();render(true);if(after)after()}else{const p=dl.querySelector('#pd');p.classList.remove('no');void p.offsetWidth;p.classList.add('no');v='';setTimeout(show,350)}}};
+ dl.showModal();
+}
+let snd=true;try{snd=localStorage.getItem('starsound')!=='off'}catch(e){}
+let ac=null;
+function beep(kind){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const seq=kind==='lose'?[[392,0],[294,.14]]:kind==='reward'?[[523,0],[659,.1],[784,.2],[1047,.3]]:[[784,0],[1175,.09]];
+ seq.forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=kind==='lose'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.35);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.4)})}catch(e){}}
+function give(s,note){const kidList=S.stars.filter(x=>x.who===s.who),before=balance(kidList);const id=addStar(s);
+ const after=balance(S.stars.filter(x=>x.who===s.who)),won=cfg().rewards.filter(r=>r.cost>before&&r.cost<=after).sort((a,b)=>b.cost-a.cost)[0];
+ const p=Math.abs(+s.pts||0),lose=s.pts<0;
+ if(won){beep('reward');burst('Reward ready!',false,true);toast(`${lose?'−':'+'}${p} · “${won.label}” is ready!`,id)}
+ else{beep(lose?'lose':'earn');burst((lose?'−':'+')+p,lose);toast((note||`${lose?'−':'+'}${p} for ${s.label}`)+(s.date!==ymd(new Date())?` on ${short(s.date)}`:''),id)}
+ return id}
+function openCell(itemId,ds){
+ const f=findItem(itemId);if(!f)return;const dl=$('#dlg'),lose=f.s.kind==='lose',p=Math.abs(+f.it.pts||1),d=pd(ds);
+ const draw=()=>{const n=S.stars.filter(x=>x.who===kidSel&&x.item===itemId&&x.date===ds).length;
+  dl.innerHTML=`<div class="dlg"><h2>${esc(f.it.label)}</h2><p class="empty" style="margin:0">${WD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()} · ${lose?'−':'+'}${p} each</p>
+  <div class="stepper"><button type="button" class="btn ghost" id="cm" aria-label="Remove one"${n?'':' disabled'}>−</button><div><div class="big" style="font-size:72px">${n}</div><div class="empty">${n===1?'time':'times'}</div></div><button type="button" class="btn" id="cp" aria-label="Add one">+</button></div>
+  <div class="nav" style="justify-content:center"><button type="button" class="btn ghost" id="cx">Done</button></div></div>`;
+  dl.querySelector('#cx').onclick=()=>dl.close();
+  dl.querySelector('#cp').onclick=()=>{const ts=tsFor(ds);
+   give({who:kidSel,item:itemId,section:f.s.id,label:f.it.label,pts:lose?-p:p,date:ds,ts,kind:lose?'lose':'earn'});draw()};
+  dl.querySelector('#cm').onclick=()=>{const last=S.stars.filter(x=>x.who===kidSel&&x.item===itemId&&x.date===ds).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];if(last){delStar(last.id);draw()}}};
+ draw();if(!dl.open)dl.showModal()}
+function openCustom(kind){
+ const dl=$('#dlg');let n=kind==='lose'?1:2;const lose=kind==='lose';
+ const draw=()=>{dl.innerHTML=`<form class="dlg"><h2>${lose?'Take stars away':'Bonus stars'}</h2>
+  <div class="stepper"><button type="button" class="btn ghost" id="sm" aria-label="Fewer">−</button><div class="big" style="font-size:72px">${lose?'−':'+'}${n}</div><button type="button" class="btn ghost" id="sp" aria-label="More">+</button></div>
+  <label style="display:grid;gap:4px;text-align:left;font-weight:800;font-size:14px">What for?<input id="cr" placeholder="${lose?'Didn’t share with sister':'Helped a friend at school'}" value="${esc(dl._r||'')}"></label>
+  <div class="nav" style="justify-content:center"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn${lose?' warn':''}">${lose?'Take '+n:'Give '+n}</button></div></form>`;
+  const r=dl.querySelector('#cr');r.oninput=()=>{dl._r=r.value};
+  dl.querySelector('#sm').onclick=()=>{n=Math.max(1,n-1);draw()};dl.querySelector('#sp').onclick=()=>{n=Math.min(50,n+1);draw()};
+  dl.querySelector('#cx').onclick=()=>dl.close();
+  dl.querySelector('form').onsubmit=e=>{e.preventDefault();const why=(dl._r||'').trim()||(lose?'Stars taken away':'Bonus stars');dl._r='';
+   give({who:kidSel,item:'custom',section:'custom',label:why,pts:lose?-n:n,date:curDay(),ts:tsFor(curDay()),kind:lose?'lose':'earn'});dl.close()}};
+ dl._r='';draw();dl.showModal()}
+function bump(){clearTimeout(lockT);if(parent)lockT=setTimeout(()=>{parent=false;draft=null;selDay=null;if(view==='progress')view='stars';render(true);toast('Grown-ups mode locked')},10*60*1000)}
+function burst(t,neg,big){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=$('#burst');b.innerHTML=big?`<div class="win">${STAR()}<span>${esc(t)}</span></div>`:neg?`<div><span class="neg" style="display:grid;place-items:center">${esc(t)}</span></div>`:`<div>${STAR()}<span>${esc(t)}</span></div>`;requestAnimationFrame(()=>b.firstChild.classList.add('go'))}
+const at=(o,path)=>path.split('.').reduce((x,k)=>x[k],o);
+
+document.addEventListener('pointerdown',()=>{if(parent)bump()});
+const sb=$('#sndBtn');const sndShow=()=>{sb.textContent=snd?'Sound on':'Sound off';sb.setAttribute('aria-pressed',snd)};sndShow();
+sb.onclick=()=>{snd=!snd;try{localStorage.setItem('starsound',snd?'on':'off')}catch(e){}sndShow();if(snd)beep('earn')};
+$('#main').addEventListener('change',e=>{if(e.target.id==='importFile'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importBackup(f)}});
+$('#main').addEventListener('change',e=>{if(e.target.id!=='dayPick'||!e.target.value)return;const v=e.target.value,t=ymd(new Date());selDay=v>=t?null:v;render()});
+$('#main').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute('role')==='button'){e.preventDefault();e.target.click()}});
+const go=v=>{view=v;draft=null;arm=null;render(true);try{if(location.protocol!=='data:')location.hash=view}catch(x){}};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(v==='progress'&&!parent){needParent(()=>go('progress'));return}go(v)};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1),v=['setup','progress'].includes(h)?h:'stars';if(v!==view){view=v;draft=null;render(true)}});
+let rzT=null;window.addEventListener('resize',()=>{if(view!=='progress')return;clearTimeout(rzT);rzT=setTimeout(()=>render(true),200)});
+$('#lockBtn').onclick=()=>{if(parent){parent=false;draft=null;selDay=null;if(view==='progress')view='stars';clearTimeout(lockT);render(true);return}if(!cfg().pin){parent=true;bump();render(true);toast('No PIN yet. Add one in Settings.');return}openPin()};
+function onField(e){const f=e.target.dataset&&e.target.dataset.f;if(!f||!draft)return;const p=f.split('.'),k=p.pop(),o=p.length?at(draft,p.join('.')):draft;
+ o[k]=e.target.type==='number'?Math.max(1,parseInt(e.target.value,10)||1):e.target.value;if(e.target.tagName==='SELECT')render(true)}
+$('#main').addEventListener('input',onField);$('#main').addEventListener('change',onField);
+$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id,today=ymd(new Date());
+ const keep=['redeem','undo','clearsample','clearall','rm','cell'];if(!keep.includes(a))arm=null;
+ if(a==='kid'){kidSel=id;render()}
+ else if(a==='starter'){saveCfg(norm(STARTER))}
+ else if(a==='tap'){needParent(()=>{const f=findItem(id);if(!f)return;const p=Math.abs(+f.it.pts||1),lose=f.s.kind==='lose';
+  give({who:kidSel,item:f.it.id,section:f.s.id,label:f.it.label,pts:lose?-p:p,date:curDay(),ts:tsFor(curDay()),kind:lose?'lose':'earn'})})}
+ else if(a==='pyear'){progYear=+id;render()}
+ else if(a==='export'){exportBackup()}
+ else if(a==='fold'){foldMap[id]=!isOpen(id);saveFold();render()}
+ else if(a==='foldall'){cfg().sections.forEach(s=>{foldMap[s.id]=b.dataset.v==='1'});saveFold();render()}
+ else if(a==='day'){const n=+b.dataset.n;if(!n)selDay=null;else{const d=ymd(addD(pd(curDay()),n));selDay=d>=ymd(new Date())?null:d}render()}
+ else if(a==='cell')needParent(()=>openCell(id,b.dataset.d));
+ else if(a==='custom')needParent(()=>openCustom(b.dataset.k));
+ else if(a==='redeem'){needParent(()=>{if(arm!=='r'+id){arm='r'+id;render();return}arm=null;const r=cfg().rewards.find(x=>x.id===id);if(!r)return;const sid=addStar({who:kidSel,label:r.label,pts:-(+r.cost),date:ymd(new Date()),ts:Date.now(),kind:'redeem'});beep('reward');burst('Enjoy!',false,true);toast('Enjoy: '+r.label,sid)})}
+ else if(a==='undo'){needParent(()=>{if(arm!=='u'+id){arm='u'+id;render();return}arm=null;delStar(id)})}
+ else if(a==='addrow'){const l=b.dataset.l;draft[l].push(l==='kids'?{id:uid(),name:'',color:'Green'}:{id:uid(),label:'',cost:10});render(true)}
+ else if(a==='additem'){draft.sections[+b.dataset.i].items.push({id:uid(),label:'',pts:1});render(true)}
+ else if(a==='addsec'){draft.sections.push({id:uid(),name:'',kind:b.dataset.k,items:[{id:uid(),label:'',pts:1}]});render(true)}
+ else if(a==='rm'){const l=b.dataset.l,i=+b.dataset.i;if(l==='sections'&&arm!=='rs'+i){arm='rs'+i;render(true);return}arm=null;at(draft,l).splice(i,1);render(true)}
+ else if(a==='mv'){const list=at(draft,b.dataset.l),i=+b.dataset.i,j=i+(+b.dataset.n);if(j<0||j>=list.length)return;const t=list[i];list[i]=list[j];list[j]=t;render(true)}
+ else if(a==='discard'){draft=null;render(true)}
+ else if(a==='savefam'){const d=draft;if(d.pin&&!/^\d{4}$/.test(d.pin)){toast('PIN must be 4 digits, or blank');return}
+  d.kids=d.kids.filter(m=>m.name.trim());d.rewards=d.rewards.filter(r=>r.label.trim());
+  d.sections=d.sections.map(s=>Object.assign(s,{name:s.name.trim()||'Untitled',items:s.items.filter(it=>it.label.trim()).map(it=>Object.assign(it,{pts:Math.abs(+it.pts||1)}))}));
+  saveCfg(norm(d));toast('Saved')}
+ else if(a==='clearsample'){if(arm!=='cs'){arm='cs';render(true);return}arm=null;S.stars.filter(x=>x.sample).forEach(x=>delStar(x.id));saveCfg(norm(Object.assign({},draft||cfg(),{sample:false})));toast('Sample stars removed')}
+ else if(a==='clearall'){if(arm!=='ca'){arm='ca';render(true);return}arm=null;S.stars.slice().forEach(x=>delStar(x.id));toast('Star history cleared')}
+});
+
+/* ---------- School-year progress (on this iPad only) ---------- */
+const syStartM=()=>{const v=+cfg().schoolStart;return v>=0&&v<=11?v:7};
+const syOf=d=>{const m=syStartM();return d.getMonth()>=m?d.getFullYear():d.getFullYear()-1};
+const syLabel=y=>`${y}–${String((y+1)%100).padStart(2,'0')}`;
+let progYear=null;
+function yearStats(list,y){
+ const m=syStartM(),a=ymd(new Date(y,m,1)),b=ymd(new Date(y+1,m,1));
+ const L=list.filter(s=>s.date>=a&&s.date<b);
+ const earn=L.filter(s=>s.kind!=='redeem'&&s.pts>0),lose=L.filter(s=>s.kind!=='redeem'&&s.pts<0),red=L.filter(s=>s.kind==='redeem');
+ const byDay={};L.forEach(s=>{if(s.kind==='redeem')return;byDay[s.date]=(byDay[s.date]||0)+(+s.pts||0)});
+ const days=Object.keys(byDay),good=days.filter(d=>byDay[d]>0).length;
+ const weeks={};L.forEach(s=>{if(s.kind==='redeem')return;const w=ymd(monday(pd(s.date)));weeks[w]=weeks[w]||{up:0,dn:0};if(s.pts>0)weeks[w].up+=s.pts;else weeks[w].dn-=s.pts});
+ const months=[...Array(12)].map((_,i)=>{const d0=new Date(y,m+i,1),d1=new Date(y,m+i+1,1),k0=ymd(d0),k1=ymd(d1);const net=L.filter(s=>s.kind!=='redeem'&&s.date>=k0&&s.date<k1).reduce((t,s)=>t+(+s.pts||0),0);
+  const today=new Date(),end=d1<today?d1:today,span=Math.max(0,(end-d0)/864e5),act=L.some(s=>s.date>=k0&&s.date<k1);return{d0,net,perWeek:span>0&&act?net/(span/7):null}});
+ const sec={};L.forEach(s=>{if(s.kind==='redeem')return;const k=s.section||'custom';sec[k]=(sec[k]||0)+(+s.pts||0)});
+ const items={};earn.forEach(s=>{items[s.label]=(items[s.label]||0)+1});
+ const oops={};lose.forEach(s=>{oops[s.label]=(oops[s.label]||0)+1});
+ const wk=Object.entries(weeks).map(([w,v])=>({w,net:v.up-v.dn,up:v.up,dn:v.dn})).sort((p,q)=>q.net-p.net);
+ return{a,b,L,up:earn.reduce((t,s)=>t+s.pts,0),dn:-lose.reduce((t,s)=>t+s.pts,0),red,days:days.length,good,weeks,months,sec,items,oops,best:wk[0]||null};
+}
+function weekBars(st,y,W){
+ const m=syStartM(),start=monday(new Date(y,m,1)),stop=new Date(Math.min(new Date(y+1,m,1),new Date()));
+ const ws=[];for(let d=new Date(start);d<=stop;d=addD(d,7))ws.push(ymd(d));
+ if(!ws.length)return '';
+ const H=220,top=16,bot=26,mid=top+(H-top-bot)*0.68,max=Math.max(4,...ws.map(w=>st.weeks[w]?st.weeks[w].up:0)),maxd=Math.max(2,...ws.map(w=>st.weeks[w]?st.weeks[w].dn:0));
+ const up=(mid-top)/max,dn=(H-bot-mid)/Math.max(maxd,max*0.47),step=(W-8)/ws.length,bw=Math.max(2,Math.min(18,step*0.7));
+ let g='',lab='',lastM=-1;
+ ws.forEach((w,i)=>{const v=st.weeks[w]||{up:0,dn:0},x=4+i*step+(step-bw)/2;
+  if(v.up)g+=`<rect x="${x.toFixed(1)}" y="${(mid-v.up*up).toFixed(1)}" width="${bw.toFixed(1)}" height="${(v.up*up).toFixed(1)}" rx="2" fill="#ffd23f"><title>Week of ${short(w)}: +${v.up}</title></rect>`;
+  if(v.dn)g+=`<rect x="${x.toFixed(1)}" y="${mid.toFixed(1)}" width="${bw.toFixed(1)}" height="${(v.dn*dn).toFixed(1)}" rx="2" fill="#ff6b8b"><title>Week of ${short(w)}: −${v.dn}</title></rect>`;
+  const d=pd(w);if(d.getMonth()!==lastM&&d.getDate()<=7){lastM=d.getMonth();if(W>=520||lastM%2===m%2)lab+=`<text x="${(4+i*step).toFixed(1)}" y="${H-6}" class="ax">${MON[lastM]}</text>`}});
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Stars earned and lost each week"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="rgba(255,255,255,.35)"/><text x="${W-4}" y="12" text-anchor="end" class="ax">${max} ★ best week</text>${g}${lab}</svg>`;
+}
+function monthCompare(cur,prev,y,W){
+ const m=syStartM(),H=200,top=18,bot=26,vals=cur.months.concat(prev?prev.months:[]).map(x=>x.perWeek).filter(v=>v!=null);
+ if(!vals.length)return '<p class="empty">Months fill in as stars are added.</p>';
+ const max=Math.max(2,...vals.map(v=>Math.abs(v))),zero=H-bot-(Math.min(0,...vals)<0?(H-top-bot)*.2:0),sc=(zero-top)/max,step=(W-8)/12,bw=Math.max(4,step*.34);
+ let g='';
+ cur.months.forEach((mo,i)=>{const x=4+i*step+step/2;
+  const bar=(v,dx,c,t)=>{if(v==null)return '';const h=Math.abs(v)*sc,yy=v>=0?zero-h:zero;return `<rect x="${(x+dx).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="3" fill="${c}"><title>${t}: ${v.toFixed(1)} stars a week</title></rect>`};
+  if(prev)g+=bar(prev.months[i].perWeek,-bw-1,'#b9a6ff',`${MON[(m+i)%12]} ${syLabel(y-1)}`);
+  g+=bar(mo.perWeek,prev?1:-bw/2,'#ffd23f',`${MON[(m+i)%12]} ${syLabel(y)}`);
+  if(W>=480||i%2===0)g+=`<text x="${x.toFixed(1)}" y="${H-6}" text-anchor="middle" class="ax">${MON[(m+i)%12]}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Average stars a week by month"><line x1="0" x2="${W}" y1="${zero}" y2="${zero}" stroke="rgba(255,255,255,.35)"/>${g}</svg>`;
+}
+function progress(){
+ if(!parent)return '<div class="card"><h2>Progress is for grown-ups</h2><p>Tap Grown-ups and enter the PIN to see the school-year report.</p></div>';
+ const kids=cfg().kids;if(!kids.length)return '<div class="card"><h2>No one on the chart yet</h2></div>';
+ if(!kids.some(k=>k.id===kidSel))kidSel=kids[0].id;
+ const k=kidOf(kidSel),mine=S.stars.filter(s=>s.who===kidSel),nowY=syOf(new Date());
+ const ys=[...new Set(mine.map(s=>syOf(pd(s.date))).concat([nowY]))].sort((a,b)=>b-a);
+ if(progYear==null||!ys.includes(progYear))progYear=nowY;
+ const y=progYear,cur=yearStats(mine,y),prevHas=ys.includes(y-1),prev=prevHas?yearStats(mine,y-1):null;
+ const isNow=y===nowY,tn=new Date(),cut=ymd(new Date(tn.getFullYear()-1,tn.getMonth(),tn.getDate())),pt=prev&&isNow?yearStats(mine.filter(s=>s.date<=cut),y-1):prev,vs=`vs ${isNow?'same point in ':''}${syLabel(y-1)}`;
+ const W=Math.max(300,Math.min(1180,($('#main').clientWidth||900)-40));
+ const chg=(a,b)=>pt&&b?`<span class="chg ${a>=b?'up':'down'}">${a>=b?'▲':'▼'} ${Math.abs(Math.round((a-b)/b*100))}% ${vs}</span>`:'';
+ const pick=kids.length>1?`<div class="chips">${kids.map(m=>`<button class="chip" data-a="kid" data-id="${esc(m.id)}" aria-pressed="${m.id===kidSel}"><i class="dot" style="background:${col(m)}"></i>${esc(m.name)}</button>`).join('')}</div>`:'';
+ const yrs=`<div class="chips">${ys.map(v=>`<button class="chip" data-a="pyear" data-id="${v}" aria-pressed="${v===y}">School year ${syLabel(v)}</button>`).join('')}</div>`;
+ const rate=cur.days?Math.round(cur.good/cur.days*100):0,prate=pt&&pt.days?Math.round(pt.good/pt.days*100):0;
+ const secName=id=>{const s=cfg().sections.find(x=>x.id===id);return s?s.name:id==='custom'?'Bonus & take-aways':'Removed section'};
+ const secIds=[...new Set(Object.keys(cur.sec).concat(prev?Object.keys(prev.sec):[]))];
+ const secRows=secIds.map(id=>`<tr><td>${esc(secName(id))}</td><td class="n">${fmt(cur.sec[id]||0)}</td>${prev?`<td class="n">${fmt(prev.sec[id]||0)}</td>`:''}</tr>`).join('')||`<tr><td colspan="3" class="empty">No stars yet this school year.</td></tr>`;
+ const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([l,c])=>`<li><span>${esc(l)}</span><b>×${c}</b></li>`).join('')||'<li class="empty">None yet</li>';
+ const best=cur.best?`+${cur.best.net} · week of ${short(cur.best.w)}`:'—';
+ return `${pick}<div class="bar1"><div><h2>${esc(k.name)}’s school year</h2><p class="hint" style="margin:2px 0 0">Stored only on this iPad. School year starts in ${MON[syStartM()]} (change in Settings).</p></div></div>${yrs}
+ <div class="kpis">
+  <div class="kpi card"><span>Stars earned</span><b>${cur.up}</b>${chg(cur.up,pt&&pt.up)}</div>
+  <div class="kpi card"><span>Stars lost</span><b class="minus">${cur.dn}</b>${pt&&pt.dn?`<span class="chg ${cur.dn<=pt.dn?'up':'down'}">${cur.dn<=pt.dn?'▼ fewer':'▲ more'} (${pt.dn} ${vs})</span>`:''}</div>
+  <div class="kpi card"><span>Good days</span><b>${rate}%</b><span class="sub">${cur.good} of ${cur.days} days with more stars than losses</span>${pt&&pt.days?`<span class="chg ${rate>=prate?'up':'down'}">${prate}% ${vs.replace('vs ','')}</span>`:''}</div>
+  <div class="kpi card"><span>Rewards traded</span><b>${cur.red.length}</b><span class="sub">Best week ${best}</span></div>
+ </div>
+ <section class="card block"><h3>Week by week</h3><p class="hint" style="margin:0 0 8px">Gold above the line is stars earned, pink below is stars lost.</p><div class="scroll">${weekBars(cur,y,W)||'<p class="empty">No weeks yet.</p>'}</div></section>
+ <section class="card block"><h3>Month by month${prev?`: ${syLabel(y)} vs ${syLabel(y-1)}`:''}</h3><p class="hint" style="margin:0 0 8px">Average stars a week in each month.${prev?' <span class="key g"></span>'+syLabel(y)+' <span class="key p"></span>'+syLabel(y-1):' Last year’s bars appear here once there’s a previous school year.'}</p><div class="scroll">${monthCompare(cur,prev,y,W)}</div></section>
+ <div class="cols block">
+  <section class="card"><h3>By section</h3><table class="ptab"><thead><tr><th>Section</th><th class="n">${syLabel(y)}</th>${prev?`<th class="n">${syLabel(y-1)}</th>`:''}</tr></thead><tbody>${secRows}</tbody></table></section>
+  <section class="card"><h3>Most earned</h3><ul class="toplist">${top(cur.items,6)}</ul><h3 class="block">Needs work most</h3><ul class="toplist">${top(cur.oops,4)}</ul></section>
+ </div>`;
+}
+const fmt=v=>v>0?'+'+v:v<0?'−'+Math.abs(v):'0';
+
+/* ---------- Backup: export / import ---------- */
+function lastBackup(){try{return +localStorage.getItem('starbackup')||0}catch(e){return 0}}
+async function exportBackup(){
+ const data=JSON.stringify({app:'family-star-chart',version:1,exported:new Date().toISOString(),cfg:S.cfg,stars:S.stars});
+ const name=`star-chart-backup-${ymd(new Date())}.json`;
+ try{const file=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Star chart backup'});try{localStorage.setItem('starbackup',Date.now())}catch(e){}render(true);toast('Backup saved');return}}catch(e){if(e&&e.name==='AbortError')return}
+ const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+ try{localStorage.setItem('starbackup',Date.now())}catch(e){}render(true);toast('Backup saved to Downloads');
+}
+function importBackup(file){
+ const r=new FileReader();r.onload=()=>{let j=null;try{j=JSON.parse(r.result)}catch(e){}
+  if(!j||j.app!=='family-star-chart'||!j.cfg||!Array.isArray(j.stars)){toast('That file isn’t a star chart backup');return}
+  const dl=$('#dlg');dl.innerHTML=`<div class="dlg"><h2>Restore this backup?</h2><p>From ${esc(String(j.exported||'').slice(0,10))}: ${j.stars.length} star entries. This replaces everything on this iPad.</p><div class="nav" style="justify-content:center"><button type="button" class="btn ghost" id="ix">Cancel</button><button type="button" class="btn warn" id="iok">Replace with backup</button></div></div>`;
+  dl.querySelector('#ix').onclick=()=>dl.close();
+  dl.querySelector('#iok').onclick=()=>{S={cfg:norm(j.cfg),stars:j.stars.filter(s=>s&&typeof s==='object').map(s=>Object.assign({},s,{id:String(s.id||uid())}))};saveLocal();dl.close();draft=null;render(true);toast('Backup restored')};
+  dl.showModal()};
+ r.readAsText(file);
+}
+
+{let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;let dots='';
+ for(let i=0;i<140;i++){const x=(rnd()*1000).toFixed(1),y=(rnd()*1000).toFixed(1),z=(rnd()*1.6+.4).toFixed(2);dots+=`<circle cx="${x}" cy="${y}" r="${z}" fill="#fff" opacity="${(rnd()*.6+.25).toFixed(2)}"/>`}
+ const sp=(x,y,z,c)=>`<path d="M${x} ${y-z} Q${x} ${y} ${x+z} ${y} Q${x} ${y} ${x} ${y+z} Q${x} ${y} ${x-z} ${y} Q${x} ${y} ${x} ${y-z}Z" fill="${c}"/>`;
+ const cs=['#fff6b0','#ffffff','#bfe3ff','#ffd6e0'];for(let i=0;i<22;i++)dots+=sp(+(rnd()*1000).toFixed(0),+(rnd()*1000).toFixed(0),+(rnd()*9+5).toFixed(0),cs[i%4]);
+ $('#sky').innerHTML=`<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${dots}</svg>`;
+ const bc=['#ff9eb5','#ffb877','#ffe066','#9be59b','#8ecbff','#c7a6ff'];let flags='';for(let i=0;i<40;i++){const x=i*25;flags+=`<path d="M${x+2} 4 L${x+23} 4 L${x+12.5} 24 Z" fill="${bc[i%6]}"/>`}
+ const bn=$('#bunting');bn.setAttribute('viewBox','0 0 1000 30');bn.innerHTML=`<path d="M0 4 Q500 12 1000 4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>${flags}`;
+ const rc=['#ff7aa2','#ffa94d','#ffe066','#7ee08a','#6fc3ff','#b48cff'];let n=0;
+ $('#ttl').innerHTML=$('#ttl').textContent.split(' ').map(w=>`<span class="w" aria-hidden="true">${[...w].map(ch=>`<span style="color:${rc[n++%6]}">${esc(ch)}</span>`).join('')}</span>`).join(' ');}
+render();
+mode='local';
+try{const j=JSON.parse(localStorage.getItem('starchart')||'null');if(j&&j.cfg)S={cfg:norm(j.cfg),stars:arr(j.stars)}}catch(e){}
+if(!S.cfg)S.cfg=norm(Object.assign({},STARTER,{sample:false}));
+render(true);
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
