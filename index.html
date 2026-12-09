@@ -287,20 +287,90 @@ table.ptab{min-width:0}
 .toplist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .filepick{position:relative;overflow:hidden;display:inline-flex;align-items:center}
 .filepick input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer}
+/* Star Buddy header */
+.buddy{position:relative;width:150px;height:146px;flex:none;margin:-4px 0 -2px}
+.buddy .halo{position:absolute;left:50%;top:52%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,110,.42),rgba(255,215,110,0) 66%);animation:bhalo 3s ease-in-out infinite}
+.buddy .orb{position:absolute;inset:0;animation:bspin 8s linear infinite}
+.buddy .orb i{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff6c2;box-shadow:0 0 8px #ffd23f}
+.buddy .mover{position:absolute;left:50%;bottom:6px;width:112px;height:126px;margin-left:-56px}
+.buddy .float{position:absolute;inset:0;animation:bbob 3s ease-in-out infinite}
+.buddy img{position:absolute;left:0;bottom:0;width:100%;height:auto;-webkit-filter:drop-shadow(0 0 14px rgba(255,200,80,.75));filter:drop-shadow(0 0 14px rgba(255,200,80,.75));transition:opacity .2s}
+.buddy img.happy{opacity:0}
+.buddy.dance img.smile{opacity:0}
+.buddy.dance img.happy{opacity:1}
+.buddy.dance .mover{animation:bcircle 1.5s ease-in-out}
+.buddy.dance img{animation:bturn 1.5s ease-in-out}
+.buddy.oops .mover{animation:bshake .6s ease-in-out}
+.buddy .ring{position:absolute;left:50%;top:60%;width:190px;height:70px;margin:-35px 0 0 -95px;opacity:0;pointer-events:none;overflow:visible}
+.buddy .ring ellipse{fill:none;stroke:#fff3b0;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:46 254}
+.buddy.dance .ring{animation:bring 1.5s ease-out}
+.buddy.dance .ring ellipse{animation:bdash 1.5s linear}
+@keyframes bbob{50%{transform:translateY(-8px) rotate(-3deg)}}
+@keyframes bhalo{50%{transform:scale(1.12);opacity:.7}}
+@keyframes bspin{to{transform:rotate(360deg)}}
+@keyframes bcircle{0%,100%{transform:translate(0,0)}12.5%{transform:translate(13px,-5px)}25%{transform:translate(18px,-18px)}37.5%{transform:translate(13px,-31px)}50%{transform:translate(0,-36px)}62.5%{transform:translate(-13px,-31px)}75%{transform:translate(-18px,-18px)}87.5%{transform:translate(-13px,-5px)}}
+@keyframes bturn{0%,100%{transform:scaleX(1) rotate(0)}25%{transform:scaleX(-1) rotate(-8deg)}50%{transform:scaleX(1) rotate(8deg)}75%{transform:scaleX(-1) rotate(-8deg)}}
+@keyframes bring{0%{opacity:0;transform:scale(.6)}20%,75%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+@keyframes bdash{to{stroke-dashoffset:-600}}
+@keyframes bshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+h1.rain{font-size:clamp(24px,2.8vw,34px)}
+.ribbon{font-size:13px;padding:5px 20px 4px}
+.ttl{justify-items:start}
+/* Row animations: 1 shine sweep, 2 sticker stamp + sparkles, 3 twinkling empty stars */
+.sticker tr.go .box,.sticker tr.go .task{background-image:linear-gradient(100deg,rgba(255,214,63,0) 30%,rgba(255,214,63,.6) 50%,rgba(255,214,63,0) 70%);background-size:300% 100%;background-repeat:no-repeat;background-position:150% 0;animation:rsweep .7s ease-out both}
+.sticker tr.go.neg .box,.sticker tr.go.neg .task{background-image:linear-gradient(100deg,rgba(255,107,139,0) 30%,rgba(255,107,139,.45) 50%,rgba(255,107,139,0) 70%)}
+.sticker tr.go td:nth-child(2) .box{animation-delay:.05s}.sticker tr.go td:nth-child(3) .box{animation-delay:.1s}.sticker tr.go td:nth-child(4) .box{animation-delay:.15s}.sticker tr.go td:nth-child(5) .box{animation-delay:.2s}.sticker tr.go td:nth-child(6) .box{animation-delay:.25s}.sticker tr.go td:nth-child(7) .box{animation-delay:.3s}.sticker tr.go td:nth-child(8) .box{animation-delay:.35s}.sticker tr.go td:nth-child(9) .box{animation-delay:.4s}
+@keyframes rsweep{from{background-position:150% 0}to{background-position:-50% 0}}
+.stk.new svg{animation:stamp .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stamp{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.sticker .box>svg.gs{animation:twk 2.8s ease-in-out infinite}
+.sticker td:nth-child(3) .box>svg.gs{animation-delay:.4s}.sticker td:nth-child(4) .box>svg.gs{animation-delay:.8s}.sticker td:nth-child(5) .box>svg.gs{animation-delay:1.2s}.sticker td:nth-child(6) .box>svg.gs{animation-delay:1.6s}.sticker td:nth-child(7) .box>svg.gs{animation-delay:2s}.sticker td:nth-child(8) .box>svg.gs{animation-delay:2.4s}
+@keyframes twk{50%{opacity:.45;transform:scale(1.18)}}
+.spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:12;animation:sfly .8s ease-out forwards}
+@keyframes sfly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+/* Celebration */
+.cele{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(10,8,30,.6)}
+.cele.on{display:flex;animation:cfade .25s}
+.ccard{position:relative;width:min(620px,88vw);border-radius:26px;overflow:hidden;border:6px solid #fff;box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 60px rgba(255,210,63,.45);animation:cpop .5s cubic-bezier(.3,1.5,.5,1)}
+.ccard video,.ccard .cposter{display:block;width:100%;height:auto}
+.ccard video{position:absolute;top:0;left:0;height:100%;object-fit:cover}
+.cele.still video{display:none}
+.cele.still .cposter{animation:cbob 1.2s ease-in-out infinite}
+.cmsg{position:absolute;left:0;right:0;bottom:0;padding:22px 20px 16px;text-align:center;color:#fff;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));display:grid;gap:2px}
+.cmsg b{font:800 22px "Baloo 2",sans-serif;color:#ffe066;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cmsg span{font:800 34px/1.1 "Baloo 2",sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+@keyframes cfade{from{opacity:0}}
+@keyframes cpop{from{transform:scale(.6)}}
+@keyframes cbob{50%{transform:scale(1.03)}}
+@media(max-width:600px){.buddy{width:110px;height:110px}.buddy .mover{width:84px;height:94px;margin-left:-42px}}
+@media(prefers-reduced-motion:reduce){.buddy *,.sticker tr.go .box,.sticker tr.go .task,.stk.new svg,.sticker .box>svg.gs,.ccard,.cele.on{animation:none!important}}
+.kidpick .chips{margin:6px 0 0}
+.kidtab td{vertical-align:middle}
+.kidtab .minus{color:#ff9db2}
+.kidlink{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:inherit;font:800 16px Nunito,sans-serif;padding:0;cursor:pointer}
+.share{height:6px;border-radius:6px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden;min-width:120px}
+.share i{display:block;height:100%;border-radius:6px}
+.kidsw .chip{font-size:17px;padding:10px 18px}
+.kidsw .chip .dot{width:14px;height:14px}
+.chead{justify-content:center}
+.chead .pills{justify-content:center}
+#sky .shoot{position:absolute;top:0;left:0;height:2px;border-radius:2px;opacity:0;pointer-events:none;transform-origin:100% 50%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,246,200,.55) 60%,#fff);will-change:transform,opacity}
+#sky .shoot:after{content:"";position:absolute;right:-3px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,236,160,.9),0 0 18px 6px rgba(255,210,63,.35)}
 </style></head><body>
 <div id="sky" aria-hidden="true"></div>
 <header>
   <svg class="bunting" id="bunting" aria-hidden="true" preserveAspectRatio="none"></svg>
   <div class="hrow">
-    <svg class="deco rocket" viewBox="0 0 80 80" aria-hidden="true"><path d="M14 66 Q4 76 2 78 Q6 70 12 60 Z" fill="#ff8a3d"/><path d="M18 62 Q10 70 8 74 Q14 66 22 58 Z" fill="#ffd23f"/><g transform="rotate(45 40 40)"><path d="M40 6 Q54 20 54 44 V58 H26 V44 Q26 20 40 6 Z" fill="#f4f1ff" stroke="#2a1d5c" stroke-width="2.5"/><path d="M40 6 Q50 16 52 26 H28 Q30 16 40 6 Z" fill="#ff5a6e" stroke="#2a1d5c" stroke-width="2.5"/><circle cx="40" cy="38" r="7" fill="#8ecbff" stroke="#2a1d5c" stroke-width="2.5"/><path d="M26 46 L16 60 H26 Z M54 46 L64 60 H54 Z" fill="#ff5a6e" stroke="#2a1d5c" stroke-width="2.5" stroke-linejoin="round"/><rect x="31" y="58" width="18" height="6" rx="2" fill="#9a8fd0" stroke="#2a1d5c" stroke-width="2.5"/></g></svg>
+    <div class="buddy" id="buddy" aria-hidden="true"><div class="halo"></div><div class="orb"><i style="left:10px;top:66px"></i><i style="right:8px;top:36px"></i><i style="left:66px;top:0"></i></div><div class="mover"><div class="float"><img class="smile" src="buddy-smile.png" alt=""><img class="happy" src="buddy-happy.png" alt=""></div></div><svg class="ring" viewBox="0 0 190 70"><ellipse cx="95" cy="35" rx="86" ry="25"/></svg></div>
     <div class="ttl"><h1 class="rain" id="ttl" aria-label="Family Star Chart">Family Star Chart</h1><div class="ribbon">Reach for the stars!</div></div>
-    <svg class="deco planet" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><ellipse cx="40" cy="44" rx="36" ry="9" fill="none" stroke="#ffd23f" stroke-width="4" transform="rotate(-14 40 44)"/><circle cx="40" cy="40" r="22" fill="url(#pg)" stroke="#2a1d5c" stroke-width="2.5"/><path d="M8 52 Q40 40 72 36" fill="none" stroke="#ffd23f" stroke-width="4" transform="rotate(-6 40 44)" stroke-linecap="round"/><circle cx="33" cy="38" r="2.6" fill="#2a1d5c"/><circle cx="47" cy="38" r="2.6" fill="#2a1d5c"/><path d="M34 45 Q40 50 46 45" fill="none" stroke="#2a1d5c" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="44" r="3" fill="#ff9eb5" opacity=".8"/><circle cx="51" cy="44" r="3" fill="#ff9eb5" opacity=".8"/></svg>
+    
     <div class="hctl"><div class="nav"><button class="lock" id="sndBtn" type="button" aria-pressed="true">Sound on</button><button class="lock" id="lockBtn" type="button"></button></div><nav class="tabs" id="tabs"><button type="button" data-v="stars">Star chart</button><button type="button" data-v="progress">Progress</button><button type="button" data-v="setup">Settings</button></nav></div>
   </div>
 </header>
 <main class="wrap"><div id="note"></div><div id="main"><p class="empty">Loading the star chart…</p></div></main>
 <dialog id="dlg"></dialog>
 <div id="burst" aria-hidden="true"></div>
+<div class="cele" id="cele" role="status" aria-live="polite"><div class="ccard"><img class="cposter" src="star-buddy-poster.jpg" alt=""><video id="celeVid" src="star-buddy.mp4" muted playsinline preload="metadata" poster="star-buddy-poster.jpg"></video><div class="cmsg" id="celeMsg"></div></div></div>
 <div id="toast" role="status"></div>
 <script>
 /* Shows a readable message instead of "Loading…" if the chart can't start (older iPads). Plain ES5 on purpose. */
@@ -344,17 +414,21 @@ const STARTER={kids:[{id:'k1',name:'Kid',color:'Orange'}],
  rewards:[{id:'r1',label:'Pick what’s for dinner',cost:10},{id:'r2',label:'30 min extra screen time',cost:15},{id:'r3',label:'Stay up 20 min late on Friday',cost:20},{id:'r4',label:'Ice cream or park trip',cost:30},{id:'r5',label:'A small toy',cost:60}],pin:''};
 
 let S={cfg:null,stars:[]},db=null,mode='wait',parent=false,draft=null,lockT=null,slow=false,ro=false;
-let view=['setup','progress'].includes(location.hash.slice(1))?location.hash.slice(1):'stars',kidSel=null,arm=null;
+let edK=null,progWho=null;
+let view=['setup','progress'].includes(location.hash.slice(1))?location.hash.slice(1):'stars',kidSel=null,arm=null,fresh=null;
 const arr=v=>Array.isArray(v)?v:[];
 function norm(c){c=c||{};
  let kids=arr(c.kids),sections=arr(c.sections);
  if(!kids.length&&arr(c.members).length)kids=c.members.filter(m=>m.kid).map(m=>({id:m.id,name:m.name,color:m.color}));
  if(!sections.length&&arr(c.goals).length)sections=[{id:'sg',name:'Goals',kind:'earn',items:c.goals.map(g=>({id:g.id,label:g.label,pts:g.pts}))}];
- return{kids,sections:sections.map(s=>({id:s.id||uid(),name:s.name||'',kind:s.kind==='lose'?'lose':'earn',items:arr(s.items)})),rewards:arr(c.rewards),pin:typeof c.pin==='string'?c.pin:'',sample:!!c.sample,schoolStart:c.schoolStart!=null&&c.schoolStart!==''?+c.schoolStart:7}}
+ const ns=v=>arr(v).map(s=>({id:s.id||uid(),name:s.name||'',kind:s.kind==='lose'?'lose':'earn',items:arr(s.items)})),clone=v=>JSON.parse(JSON.stringify(v));
+ kids=kids.map(k=>({id:k.id||uid(),name:k.name||'',color:k.color||'Orange',sections:ns(Array.isArray(k.sections)?k.sections:clone(sections)),rewards:Array.isArray(k.rewards)?k.rewards:clone(arr(c.rewards))}));
+ return{kids,sections:ns(sections),rewards:arr(c.rewards),pin:typeof c.pin==='string'?c.pin:'',sample:!!c.sample,schoolStart:c.schoolStart!=null&&c.schoolStart!==''?+c.schoolStart:7}}
 const cfg=()=>S.cfg||norm({});
 const kidOf=id=>cfg().kids.find(k=>k.id===id);
 const col=k=>COL[k&&k.color]||'#888';
-const findItem=id=>{for(const s of cfg().sections)for(const it of s.items)if(it.id===id)return{s,it};return null};
+const bd=id=>{const ks=cfg().kids;return ks.find(k=>k.id===id)||ks.find(k=>k.id===kidSel)||ks[0]||{sections:[],rewards:[]}};
+const findItem=(id,who)=>{for(const s of bd(who).sections)for(const it of s.items)if(it.id===id)return{s,it};return null};
 let foldMap={};try{foldMap=JSON.parse(localStorage.getItem('starfold')||'{}')||{}}catch(e){}
 const isOpen=id=>Object.prototype.hasOwnProperty.call(foldMap,id)?!!foldMap[id]:id!=='_recent';
 const saveFold=()=>{try{localStorage.setItem('starfold',JSON.stringify(foldMap))}catch(e){}};
@@ -387,6 +461,7 @@ function render(force){
  const m=$('#main');
  if(!S.cfg){m.innerHTML=mode==='wait'?'<p class="empty">Loading the star chart…</p>':'<div class="card"><h2>Let’s set up the star chart</h2><p>Start with sections for school, home routines, behavior and things that need work. You can change everything in Settings.</p><button class="btn" data-a="starter">Set up the chart</button></div>';return}
  m.innerHTML=view==='stars'?stars():view==='progress'?progress():setup();
+ if(fresh){if(view==='stars')sparkAt(m.querySelector('td.fresh'),fresh.lose);fresh=null}
  const jf=view==='stars'&&m.querySelector('#jfill');
  if(jf){const nf=+jf.dataset.f,of=lastFrac[kidSel];lastFrac[kidSel]=nf;
   if(of!=null&&of!==nf&&!matchMedia('(prefers-reduced-motion: reduce)').matches){jf.style.transition='none';jf.style.transform=`scaleY(${of})`;jf.getBoundingClientRect();
@@ -408,21 +483,21 @@ function stars(){
  const sd=pd(tds),dayName=tds===real?'Today':tds===ymd(addD(new Date(),-1))?'Yesterday':`${WD[sd.getDay()]} ${MON[sd.getMonth()]} ${sd.getDate()}`;
  const daybar=`<div class="daybar${tds===real?'':' past'}"><button class="btn ghost ic" data-a="day" data-n="-1" aria-label="Previous day">‹</button><div class="dl"><span>${tds===real?'Adding stars for':'Fixing a past day:'}</span><b>${dayName}</b></div><button class="btn ghost ic" data-a="day" data-n="1" aria-label="Next day"${tds===real?' disabled':''}>›</button><input type="date" id="dayPick" aria-label="Pick a day" max="${real}" value="${tds}">${tds===real?'':'<button class="btn sm" data-a="day" data-n="0">Back to today</button>'}</div>`;
  const wk=mine.filter(s=>s.kind!=='redeem'&&dss.includes(s.date)),wUp=wk.filter(s=>s.pts>0).reduce((t,s)=>t+s.pts,0),wDn=-wk.filter(s=>s.pts<0).reduce((t,s)=>t+s.pts,0);
- const rws=cfg().rewards.slice().sort((a,b)=>a.cost-b.cost),next=rws.find(r=>r.cost>bal);
+ const rws=bd(kidSel).rewards.slice().sort((a,b)=>a.cost-b.cost),next=rws.find(r=>r.cost>bal);
  const msg=rws.some(r=>r.cost<=bal)?(next?`A reward is ready! Or keep saving: ${next.cost-bal} more for “${esc(next.label)}”.`:'Every reward is ready!'):next?`${next.cost-bal} more stars until “${esc(next.label)}”!`:'Keep going!';
- const pick=kids.length>1?`<div class="chips">${kids.map(m=>`<button class="chip" data-a="kid" data-id="${esc(m.id)}" aria-pressed="${m.id===kidSel}"><i class="dot" style="background:${col(m)}"></i>${esc(m.name)}</button>`).join('')}</div>`:'';
+ const pick=kids.length>1?`<div class="chips kidsw">${kids.map(m=>`<button class="chip" data-a="kid" data-id="${esc(m.id)}" aria-pressed="${m.id===kidSel}"><i class="dot" style="background:${col(m)}"></i>${esc(m.name)}’s board</button>`).join('')}</div>`:'';
 
  /* sticker chart: the focal point */
  const cnt=(id,ds)=>mine.filter(x=>x.item===id&&x.date===ds).length;
  const tilt=(a,b)=>((a*37+b*53)%28)-14;
  const DC=['#ff9eb5','#ffb877','#ffe066','#9be59b','#8ecbff','#c7a6ff','#ffa3d1'],PC=['#ffd6e0','#d3ecff','#ffe2c6','#fff3ad','#d9f6cf','#e8ddff'];let rn=0;
  const wkTot=it=>mine.filter(x=>x.item===it.id&&dss.includes(x.date)).reduce((t,x)=>t+(+x.pts||0),0);
- const tbody=cfg().sections.map((s,si)=>`<tr class="sh${s.kind==='lose'?' lose':''}"><td colspan="9">${esc(s.name)}</td></tr>`+s.items.map((it,ii)=>{const wt=wkTot(it);return `<tr><td><span class="task" style="background:${PC[rn++%6]}">${esc(it.label)}</span></td>${dss.map((ds,di)=>{const c=cnt(it.id,ds);
-  const body=!c?'':s.kind==='lose'?`<span class="minus">−${c*Math.abs(+it.pts||0)}</span>`:(c<=3?[...Array(c)].map((_,j)=>`<span class="stk" style="transform:rotate(${tilt(ii+j,di+si)}deg)">${STAR()}</span>`).join(''):`<span class="stk">${STAR()}</span>×${c}`);
-  return `<td class="cell${ds===tds?' now':''}${ds>real?' fut':''}"${ds>real?'':` data-a="cell" data-id="${esc(it.id)}" data-d="${ds}" role="button" tabindex="0" aria-label="${esc(it.label)} on ${ds}"`}><div class="box" style="--dc:${DC[di]}">${body||(s.kind==='lose'?'':GHOST(DC[di]))}</div></td>`}).join('')}<td><div class="box tot${wt<0?' minus':''}">${wt?(wt>0?'':'−')+Math.abs(wt):''}</div></td></tr>`}).join('')).join('');
+ const tbody=bd(kidSel).sections.map((s,si)=>`<tr class="sh${s.kind==='lose'?' lose':''}"><td colspan="9">${esc(s.name)}</td></tr>`+s.items.map((it,ii)=>{const wt=wkTot(it),fr=fresh&&fresh.item===it.id;return `<tr${fr?` class="go${s.kind==='lose'?' neg':''}"`:''}><td><span class="task" style="background:${PC[rn++%6]}">${esc(it.label)}</span></td>${dss.map((ds,di)=>{const c=cnt(it.id,ds);
+  const body=!c?'':s.kind==='lose'?`<span class="minus">−${c*Math.abs(+it.pts||0)}</span>`:(c<=3?[...Array(c)].map((_,j)=>`<span class="stk${fresh&&fresh.item===it.id&&fresh.date===ds&&j===c-1?' new':''}" style="transform:rotate(${tilt(ii+j,di+si)}deg)">${STAR()}</span>`).join(''):`<span class="stk${fresh&&fresh.item===it.id&&fresh.date===ds?' new':''}">${STAR()}</span>×${c}`);
+  return `<td class="cell${ds===tds?' now':''}${ds>real?' fut':''}${fresh&&fresh.item===it.id&&fresh.date===ds?' fresh':''}"${ds>real?'':` data-a="cell" data-id="${esc(it.id)}" data-d="${ds}" role="button" tabindex="0" aria-label="${esc(it.label)} on ${ds}"`}><div class="box" style="--dc:${DC[di]}">${body||(s.kind==='lose'?'':GHOST(DC[di]))}</div></td>`}).join('')}<td><div class="box tot${wt<0?' minus':''}">${wt?(wt>0?'':'−')+Math.abs(wt):''}</div></td></tr>`}).join('')).join('');
  const net=ds=>mine.filter(s=>s.kind!=='redeem'&&s.date===ds).reduce((t,s)=>t+(+s.pts||0),0);
  const tbl=`<div class="scroll"><table class="sticker"><thead><tr><th><span class="pill tg">Tasks &amp; goals</span></th>${days.map((d,di)=>`<th class="${ymd(d)===tds?'now':''}"><span class="pill day" style="background:${DC[di]}">${WD[d.getDay()]}<b>${d.getDate()}</b></span></th>`).join('')}<th><span class="pill tg2">Total</span></th></tr></thead><tbody>${tbody}<tr class="tot"><td><span class="task" style="background:#ffffff">Day total</span></td>${dss.map(ds=>{const v=net(ds);return `<td class="${ds===tds?'now':''}"><div class="box tot${v<0?' minus':''}">${v?(v>0?'+':'−')+Math.abs(v):''}</div></td>`}).join('')}<td><div class="box tot gold">${dss.reduce((t,ds)=>t+net(ds),0)}</div></td></tr></tbody></table></div>`;
- const chart=`<section class="card chart"><div class="chead"><h2>Sticker chart</h2><div class="pills"><span class="cloud"><small>Name:</small>${esc(k.name)}</span><span class="cloud"><small>Week of:</small>${MON[days[0].getMonth()]} ${days[0].getDate()}</span></div></div>${daybar}${tbl}<p class="hint">Tap any square to add or remove stars on that day.</p></section>`;
+ const chart=`<section class="card chart" aria-label="Sticker chart"><div class="chead"><div class="pills"><span class="cloud"><small>Name:</small>${esc(k.name)}</span><span class="cloud"><small>Week of:</small>${MON[days[0].getMonth()]} ${days[0].getDate()}</span></div></div>${daybar}${tbl}<p class="hint">Tap a square once to give that goal’s stars for the day. Tap it again to take them back. Use + Bonus / − Take on the right for any other amount.</p></section>`;
 
  /* rewards: a star jar that fills up, plus a ring per reward */
  const max=Math.max(1,...rws.map(r=>+r.cost||0)),frac=Math.min(1,bal/max),B=262,H=216,JB='M28 46 H112 Q124 46 124 60 V246 Q124 262 108 262 H32 Q16 262 16 246 V60 Q16 46 28 46 Z';
@@ -438,7 +513,7 @@ function stars(){
  const rew=`<aside class="card rew paper"><div class="rhead">${MASCOT}<h2>Star milestones!</h2></div><div class="rbody">${jar}<ul class="rings">${rings}</ul></div><p class="msg">${wkLbl}: +${wUp}${wDn?` and −${wDn}`:''}. ${msg}</p><div class="nav"><button class="btn sm bk" data-a="custom" data-k="earn">+ Bonus stars</button><button class="btn sm bk" data-a="custom" data-k="lose">− Take stars</button></div></aside>`;
 
  /* collapsible sections */
- const secs=cfg().sections.map(s=>{const lose=s.kind==='lose',open=isOpen(s.id),ids=s.items.map(i=>i.id),dn=mine.filter(x=>x.date===tds&&ids.includes(x.item)).reduce((t,x)=>t+(+x.pts||0),0);
+ const secs=bd(kidSel).sections.map(s=>{const lose=s.kind==='lose',open=isOpen(s.id),ids=s.items.map(i=>i.id),dn=mine.filter(x=>x.date===tds&&ids.includes(x.item)).reduce((t,x)=>t+(+x.pts||0),0);
   return `<section class="card sec${lose?' lose':''}"><button class="shd" data-a="fold" data-id="${esc(s.id)}" aria-expanded="${open}"><h3>${esc(s.name)}</h3><span class="sum">${s.items.length} ${s.items.length===1?'item':'items'}${dn?` · <b class="${dn<0?'minus':''}">${dn>0?'+':'−'}${Math.abs(dn)} ${tds===real?'today':'that day'}</b>`:''}</span><span class="chev" aria-hidden="true">▾</span></button>
   ${open?`<div class="items">${s.items.map(it=>{const n=mine.filter(x=>x.item===it.id&&x.date===tds).length,p=Math.abs(+it.pts||0);
    return `<button class="item" data-a="tap" data-id="${esc(it.id)}"><span>${esc(it.label)}</span><span class="r">${n?`<span class="today">×${n}</span>`:''}<span class="pts${lose?' neg':''}">${lose?'−':'+'}${p}</span></span></button>`}).join('')||'<p class="empty">No items yet.</p>'}</div>`:''}</section>`}).join('');
@@ -446,25 +521,26 @@ function stars(){
  const hist=mine.slice(0,15).map(s=>{const d=pd(s.date);return `<li><span class="d">${WD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}</span><span>${s.kind==='redeem'?'Traded for ':''}${esc(s.label)}</span><b class="${s.pts<0?'minus':''}">${s.pts>0?'+':'−'}${Math.abs(+s.pts||0)}</b><button class="btn ghost sm" data-a="undo" data-id="${esc(s.id)}">${arm==='u'+s.id?'Remove?':'Undo'}</button></li>`}).join('')||'<li><span></span><span class="empty">No stars yet. The first one is the best one!</span></li>';
 
  return `${pick}<div class="top2">${chart}${rew}</div>
- <div class="bar1 sechead"><div><h2>Earn &amp; lose stars</h2><p class="hint" style="margin:2px 0 0">${parent?'Grown-up mode is on: every tap counts right away.':'Tap an item to add or take away stars. A grown-up enters the PIN once.'}</p></div><div class="nav"><button class="btn ghost sm" data-a="foldall" data-v="1">Open all</button><button class="btn ghost sm" data-a="foldall" data-v="0">Close all</button></div></div>
- <div class="secs">${secs}</div>
  <section class="card sec recent"><button class="shd" data-a="fold" data-id="_recent" aria-expanded="${ro}"><h3>Recent activity</h3><span class="sum">${mine.length} ${mine.length===1?'entry':'entries'}</span><span class="chev" aria-hidden="true">▾</span></button>${ro?`<ul class="hist">${hist}</ul>`:''}</section>`;
 }
 
 function setup(){
- if(!parent){const c=cfg();return `<div class="note">Unlock Grown-ups mode (top right) to change sections, star values, rewards and the PIN.</div><div class="cols">${c.sections.map(s=>`<div class="scard${s.kind==='lose'?' lose':''}"><h3>${esc(s.name)}</h3>${s.items.map(it=>`<div class="row"><span class="grow">${esc(it.label)}</span><span class="pts${s.kind==='lose'?' neg':''}">${s.kind==='lose'?'−':'+'}${Math.abs(+it.pts||0)}</span></div>`).join('')}</div>`).join('')}<div class="scard"><h3>Rewards</h3>${c.rewards.map(r=>`<div class="row"><span class="grow">${esc(r.label)}</span><b>${+r.cost||0} ★</b></div>`).join('')}</div></div>`}
+ if(!parent){const c=bd(kidSel);return `<div class="note">Unlock Grown-ups mode (top right) to change sections, star values, rewards and the PIN. Showing ${esc(c.name||'')}’s board.</div><div class="cols">${c.sections.map(s=>`<div class="scard${s.kind==='lose'?' lose':''}"><h3>${esc(s.name)}</h3>${s.items.map(it=>`<div class="row"><span class="grow">${esc(it.label)}</span><span class="pts${s.kind==='lose'?' neg':''}">${s.kind==='lose'?'−':'+'}${Math.abs(+it.pts||0)}</span></div>`).join('')}</div>`).join('')}<div class="scard"><h3>Rewards</h3>${c.rewards.map(r=>`<div class="row"><span class="grow">${esc(r.label)}</span><b>${+r.cost||0} ★</b></div>`).join('')}</div></div>`}
  if(!draft)draft=JSON.parse(JSON.stringify(cfg()));
  const d=draft,opt=v=>Object.keys(COL).map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('');
- const L=d.sections.length;
+ if(!d.kids.some(k=>k.id===edK))edK=(d.kids.find(k=>k.id===kidSel)||d.kids[0]||{}).id;
+ const ki=d.kids.findIndex(k=>k.id===edK),kb=d.kids[ki]||{name:'',sections:[],rewards:[]};
+ const L=kb.sections.length;
+ const who=`<div class="scard kidpick"><h3>Whose board?</h3><div class="chips">${d.kids.map(m=>`<button class="chip" data-a="setkid" data-id="${esc(m.id)}" aria-pressed="${m.id===edK}"><i class="dot" style="background:${col(m)}"></i>${esc(m.name||'New kid')}</button>`).join('')}</div><p class="empty" style="margin:8px 0 0">${d.kids.length?`Goals and rewards below are ${esc(kb.name||'this kid')}’s. Each kid has their own board.`:'Add a kid below to start a board.'}</p></div>`;
  return `<div class="savebar"><div class="bar1" style="margin:0"><h2>Settings</h2><div class="nav"><button class="btn ghost" data-a="discard">Undo changes</button><button class="btn" data-a="savefam">Save changes</button></div></div></div><div class="set" style="margin-top:16px">
- <div class="cols">${d.sections.map((s,si)=>`<div class="scard${s.kind==='lose'?' lose':''}"><div class="shead"><input class="grow" aria-label="Section name" data-f="sections.${si}.name" value="${esc(s.name)}" placeholder="Section name"><select aria-label="Section type" data-f="sections.${si}.kind"><option value="earn"${s.kind==='earn'?' selected':''}>Earns stars</option><option value="lose"${s.kind==='lose'?' selected':''}>Loses stars</option></select></div>
-  <div class="nav" style="margin-bottom:6px"><button class="btn ghost ic" data-a="mv" data-l="sections" data-i="${si}" data-n="-1" aria-label="Move section up"${si?'':' disabled'}>↑</button><button class="btn ghost ic" data-a="mv" data-l="sections" data-i="${si}" data-n="1" aria-label="Move section down"${si<L-1?'':' disabled'}>↓</button><button class="btn ghost sm" data-a="rm" data-l="sections" data-i="${si}">${arm==='rs'+si?'Tap again to delete section':'Delete section'}</button></div>
-  ${s.items.map((it,ii)=>`<div class="row"><input class="grow" aria-label="Item" data-f="sections.${si}.items.${ii}.label" value="${esc(it.label)}" placeholder="What earns or loses stars"><span>${s.kind==='lose'?'−':'+'}</span><input type="number" min="1" max="50" aria-label="Stars" data-f="sections.${si}.items.${ii}.pts" value="${Math.abs(+it.pts||1)}"><button class="btn ghost ic" data-a="mv" data-l="sections.${si}.items" data-i="${ii}" data-n="-1" aria-label="Move up"${ii?'':' disabled'}>↑</button><button class="btn ghost ic" data-a="mv" data-l="sections.${si}.items" data-i="${ii}" data-n="1" aria-label="Move down"${ii<s.items.length-1?'':' disabled'}>↓</button><button class="btn ghost ic" data-a="rm" data-l="sections.${si}.items" data-i="${ii}" aria-label="Remove item">✕</button></div>`).join('')}
+ ${who}${ki<0?'':`<div class="cols">${kb.sections.map((s,si)=>`<div class="scard${s.kind==='lose'?' lose':''}"><div class="shead"><input class="grow" aria-label="Section name" data-f="kids.${ki}.sections.${si}.name" value="${esc(s.name)}" placeholder="Section name"><select aria-label="Section type" data-f="kids.${ki}.sections.${si}.kind"><option value="earn"${s.kind==='earn'?' selected':''}>Earns stars</option><option value="lose"${s.kind==='lose'?' selected':''}>Loses stars</option></select></div>
+  <div class="nav" style="margin-bottom:6px"><button class="btn ghost ic" data-a="mv" data-l="kids.${ki}.sections" data-i="${si}" data-n="-1" aria-label="Move section up"${si?'':' disabled'}>↑</button><button class="btn ghost ic" data-a="mv" data-l="kids.${ki}.sections" data-i="${si}" data-n="1" aria-label="Move section down"${si<L-1?'':' disabled'}>↓</button><button class="btn ghost sm" data-a="rm" data-l="kids.${ki}.sections" data-i="${si}">${arm==='rs'+si?'Tap again to delete section':'Delete section'}</button></div>
+  ${s.items.map((it,ii)=>`<div class="row"><input class="grow" aria-label="Item" data-f="kids.${ki}.sections.${si}.items.${ii}.label" value="${esc(it.label)}" placeholder="What earns or loses stars"><span>${s.kind==='lose'?'−':'+'}</span><input type="number" min="1" max="50" aria-label="Stars" data-f="kids.${ki}.sections.${si}.items.${ii}.pts" value="${Math.abs(+it.pts||1)}"><button class="btn ghost ic" data-a="mv" data-l="kids.${ki}.sections.${si}.items" data-i="${ii}" data-n="-1" aria-label="Move up"${ii?'':' disabled'}>↑</button><button class="btn ghost ic" data-a="mv" data-l="kids.${ki}.sections.${si}.items" data-i="${ii}" data-n="1" aria-label="Move down"${ii<s.items.length-1?'':' disabled'}>↓</button><button class="btn ghost ic" data-a="rm" data-l="kids.${ki}.sections.${si}.items" data-i="${ii}" aria-label="Remove item">✕</button></div>`).join('')}
   <button class="btn ghost sm" style="margin-top:10px" data-a="additem" data-i="${si}">+ Item</button></div>`).join('')}
-  <div class="scard"><h3>Add a section</h3><p class="empty">For example Sports, Chores or Manners.</p><div class="nav"><button class="btn ghost" data-a="addsec" data-k="earn">+ Section that earns stars</button><button class="btn ghost" data-a="addsec" data-k="lose">+ Section that loses stars</button></div></div></div>
+  <div class="scard"><h3>Add a section</h3><p class="empty">For example Sports, Chores or Manners.</p><div class="nav"><button class="btn ghost" data-a="addsec" data-k="earn">+ Section that earns stars</button><button class="btn ghost" data-a="addsec" data-k="lose">+ Section that loses stars</button></div></div></div>`}
  <div class="cols">
- <div class="scard"><h3>Rewards</h3><p class="empty">Shown from cheapest to most expensive.</p>${d.rewards.map((r,i)=>`<div class="row"><input class="grow" aria-label="Reward" data-f="rewards.${i}.label" value="${esc(r.label)}"><input type="number" min="1" max="999" aria-label="Cost in stars" data-f="rewards.${i}.cost" value="${+r.cost||1}"><span>★</span><button class="btn ghost ic" data-a="rm" data-l="rewards" data-i="${i}" aria-label="Remove reward">✕</button></div>`).join('')}<button class="btn ghost sm" style="margin-top:10px" data-a="addrow" data-l="rewards">+ Reward</button></div>
- <div class="scard"><h3>Kids on the chart</h3>${d.kids.map((m,i)=>`<div class="row"><i class="dot" style="background:${col(m)}"></i><input class="grow" aria-label="Name" data-f="kids.${i}.name" value="${esc(m.name)}"><select aria-label="Colour" data-f="kids.${i}.color">${opt(m.color)}</select><button class="btn ghost ic" data-a="rm" data-l="kids" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')}<button class="btn ghost sm" style="margin-top:10px" data-a="addrow" data-l="kids">+ Kid</button>
+ ${ki<0?'':`<div class="scard"><h3>${esc(kb.name||'This kid')}’s rewards</h3><p class="empty">Shown from cheapest to most expensive.</p>${kb.rewards.map((r,i)=>`<div class="row"><input class="grow" aria-label="Reward" data-f="kids.${ki}.rewards.${i}.label" value="${esc(r.label)}"><input type="number" min="1" max="999" aria-label="Cost in stars" data-f="kids.${ki}.rewards.${i}.cost" value="${+r.cost||1}"><span>★</span><button class="btn ghost ic" data-a="rm" data-l="kids.${ki}.rewards" data-i="${i}" aria-label="Remove reward">✕</button></div>`).join('')}<button class="btn ghost sm" style="margin-top:10px" data-a="addrow" data-l="kids.${ki}.rewards">+ Reward</button></div>`}
+ <div class="scard"><h3>Kids on the chart</h3>${d.kids.map((m,i)=>`<div class="row"><i class="dot" style="background:${col(m)}"></i><input class="grow" aria-label="Name" data-f="kids.${i}.name" value="${esc(m.name)}"><select aria-label="Colour" data-f="kids.${i}.color">${opt(m.color)}</select><button class="btn ghost ${arm==='rk'+i?'sm':'ic'}" data-a="rm" data-l="kids" data-i="${i}" aria-label="Remove ${esc(m.name)}">${arm==='rk'+i?'Tap again to remove':'✕'}</button></div>`).join('')}<button class="btn ghost sm" style="margin-top:10px" data-a="addrow" data-l="kids">+ Kid</button><p class="empty" style="margin:8px 0 0">A new kid starts with a copy of ${esc(kb.name||'the current')}’s board. Change it any time.</p>
  <h3 class="block">Grown-ups PIN</h3><p class="empty">Four digits that keep the star buttons and Settings for grown-ups. It’s a kid gate, not a password.</p><input inputmode="numeric" maxlength="4" pattern="[0-9]*" aria-label="PIN" data-f="pin" value="${esc(d.pin)}" placeholder="No PIN set">
  <h3 class="block">School year</h3><p class="empty">The Progress report groups stars by school year.</p><label class="ck">Starts in <select aria-label="School year starts in" data-f="schoolStart">${MON.map((n,i)=>`<option value="${i}"${+d.schoolStart===i?' selected':''}>${['January','February','March','April','May','June','July','August','September','October','November','December'][i]}</option>`).join('')}</select></label>
  <h3 class="block">Backup</h3><p class="empty">Everything lives only on this iPad. Save a backup to Files or AirDrop it to a parent’s phone now and then. Last backup: ${lastBackup()?short(ymd(new Date(lastBackup()))):'never'}.</p><div class="nav"><button class="btn" data-a="export">Save a backup</button><label class="btn ghost filepick">Restore from backup<input type="file" id="importFile" accept="application/json,.json"></label></div>
@@ -486,11 +562,11 @@ let ac=null;
 function beep(kind){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
  const seq=kind==='lose'?[[392,0],[294,.14]]:kind==='reward'?[[523,0],[659,.1],[784,.2],[1047,.3]]:[[784,0],[1175,.09]];
  seq.forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=kind==='lose'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.35);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.4)})}catch(e){}}
-function give(s,note){const kidList=S.stars.filter(x=>x.who===s.who),before=balance(kidList);const id=addStar(s);
- const after=balance(S.stars.filter(x=>x.who===s.who)),won=cfg().rewards.filter(r=>r.cost>before&&r.cost<=after).sort((a,b)=>b.cost-a.cost)[0];
+function give(s,note){const kidList=S.stars.filter(x=>x.who===s.who),before=balance(kidList);fresh={item:s.item,date:s.date,lose:s.pts<0};const id=addStar(s);fresh=null;buddyMove(s.pts<0?'oops':'dance');
+ const after=balance(S.stars.filter(x=>x.who===s.who)),won=bd(s.who).rewards.filter(r=>r.cost>before&&r.cost<=after).sort((a,b)=>b.cost-a.cost)[0];
  const p=Math.abs(+s.pts||0),lose=s.pts<0;
- if(won){beep('reward');burst('Reward ready!',false,true);toast(`${lose?'−':'+'}${p} · “${won.label}” is ready!`,id)}
- else{beep(lose?'lose':'earn');burst((lose?'−':'+')+p,lose);toast((note||`${lose?'−':'+'}${p} for ${s.label}`)+(s.date!==ymd(new Date())?` on ${short(s.date)}`:''),id)}
+ if(won){beep('reward');celebrate(won.label);toast(`${lose?'−':'+'}${p} · “${won.label}” is ready!`,id)}
+ else{beep(lose?'lose':'earn');if(lose)burst('−'+p,true);toast((note||`${lose?'−':'+'}${p} for ${s.label}`)+(s.date!==ymd(new Date())?` on ${short(s.date)}`:''),id)}
  return id}
 function openCell(itemId,ds){
  const f=findItem(itemId);if(!f)return;const dl=$('#dlg'),lose=f.s.kind==='lose',p=Math.abs(+f.it.pts||1),d=pd(ds);
@@ -516,10 +592,22 @@ function openCustom(kind){
    give({who:kidSel,item:'custom',section:'custom',label:why,pts:lose?-n:n,date:curDay(),ts:tsFor(curDay()),kind:lose?'lose':'earn'});dl.close()}};
  dl._r='';draw();dl.showModal()}
 function bump(){clearTimeout(lockT);if(parent)lockT=setTimeout(()=>{parent=false;draft=null;selDay=null;if(view==='progress')view='stars';render(true);toast('Grown-ups mode locked')},10*60*1000)}
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function buddyMove(kind){const b=$('#buddy');if(!b||calm())return;b.classList.remove('dance','oops');void b.offsetWidth;b.classList.add(kind);clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove(kind),1700);
+ if(kind==='dance'){const r=b.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height*.55,14,70,['#fff3b0','#ffd23f','#ffffff','#ffb3c9'])}}
+function sparks(x,y,n,dist,cols){for(let k=0;k<n;k++){const sp=document.createElement('i');sp.className='spark';const a=k/n*Math.PI*2+Math.random()*.4;sp.style.left=(x-4)+'px';sp.style.top=(y-4)+'px';sp.style.setProperty('--x',Math.cos(a)*dist+'px');sp.style.setProperty('--y',Math.sin(a)*dist*.7+'px');sp.style.background=cols[k%cols.length];document.body.appendChild(sp);setTimeout(()=>sp.remove(),900)}}
+function sparkAt(td,neg){if(!td||calm())return;requestAnimationFrame(()=>{const r=td.getBoundingClientRect();if(!r.width)return;sparks(r.left+r.width/2,r.top+r.height/2,neg?6:10,neg?26:42,neg?['#ff8fa8','#ffb3c4']:['#ffe066','#ff8fb1','#7cc8ff','#8ee59b'])})}
+function celebrate(label){const c=$('#cele'),v=$('#celeVid');if(!c)return;$('#celeMsg').innerHTML=`<b>Goal reached!</b><span>${esc(label)}</span>`;
+ clearTimeout(c._t);c.classList.remove('still');c.classList.add('on');const done=()=>{clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),700)};
+ if(calm()){c.classList.add('still');c._t=setTimeout(()=>c.classList.remove('on'),3500);return}
+ v.onended=done;try{v.currentTime=0}catch(e){}
+ const pr=v.play();const still=()=>{c.classList.add('still');sparks(innerWidth/2,innerHeight/2,18,140,['#ffe066','#ff8fb1','#7cc8ff','#8ee59b']);c._t=setTimeout(()=>c.classList.remove('on'),3800)};
+ if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='AbortError'){v.addEventListener('canplay',()=>{const p2=v.play();if(p2&&p2.catch)p2.catch(still)},{once:true});v.load()}else still()});c._t=setTimeout(()=>c.classList.remove('on'),7000)}
 function burst(t,neg,big){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=$('#burst');b.innerHTML=big?`<div class="win">${STAR()}<span>${esc(t)}</span></div>`:neg?`<div><span class="neg" style="display:grid;place-items:center">${esc(t)}</span></div>`:`<div>${STAR()}<span>${esc(t)}</span></div>`;requestAnimationFrame(()=>b.firstChild.classList.add('go'))}
 const at=(o,path)=>path.split('.').reduce((x,k)=>x[k],o);
 
 document.addEventListener('pointerdown',()=>{if(parent)bump()});
+$('#cele').addEventListener('click',()=>{const c=$('#cele');c.classList.remove('on');clearTimeout(c._t);try{$('#celeVid').pause()}catch(e){}});
 const sb=$('#sndBtn');const sndShow=()=>{sb.textContent=snd?'Sound on':'Sound off';sb.setAttribute('aria-pressed',snd)};sndShow();
 sb.onclick=()=>{snd=!snd;try{localStorage.setItem('starsound',snd?'on':'off')}catch(e){}sndShow();if(snd)beep('earn')};
 $('#main').addEventListener('change',e=>{if(e.target.id==='importFile'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importBackup(f)}});
@@ -531,7 +619,8 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1),v=['set
 let rzT=null;window.addEventListener('resize',()=>{if(view!=='progress')return;clearTimeout(rzT);rzT=setTimeout(()=>render(true),200)});
 $('#lockBtn').onclick=()=>{if(parent){parent=false;draft=null;selDay=null;if(view==='progress')view='stars';clearTimeout(lockT);render(true);return}if(!cfg().pin){parent=true;bump();render(true);toast('No PIN yet. Add one in Settings.');return}openPin()};
 function onField(e){const f=e.target.dataset&&e.target.dataset.f;if(!f||!draft)return;const p=f.split('.'),k=p.pop(),o=p.length?at(draft,p.join('.')):draft;
- o[k]=e.target.type==='number'?Math.max(1,parseInt(e.target.value,10)||1):e.target.value;if(e.target.tagName==='SELECT')render(true)}
+ o[k]=e.target.type==='number'?Math.max(1,parseInt(e.target.value,10)||1):e.target.value;
+ if(k==='name'&&o&&o.id&&o.sections){const c=$(`[data-a="setkid"][data-id="${o.id}"]`);if(c&&c.lastChild)c.lastChild.textContent=o.name||'New kid'}if(e.target.tagName==='SELECT')render(true)}
 $('#main').addEventListener('input',onField);$('#main').addEventListener('change',onField);
 $('#main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id,today=ymd(new Date());
  const keep=['redeem','undo','clearsample','clearall','rm','cell'];if(!keep.includes(a))arm=null;
@@ -542,21 +631,27 @@ $('#main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a==='pyear'){progYear=+id;render()}
  else if(a==='export'){exportBackup()}
  else if(a==='fold'){foldMap[id]=!isOpen(id);saveFold();render()}
- else if(a==='foldall'){cfg().sections.forEach(s=>{foldMap[s.id]=b.dataset.v==='1'});saveFold();render()}
+ else if(a==='foldall'){bd(kidSel).sections.forEach(s=>{foldMap[s.id]=b.dataset.v==='1'});saveFold();render()}
  else if(a==='day'){const n=+b.dataset.n;if(!n)selDay=null;else{const d=ymd(addD(pd(curDay()),n));selDay=d>=ymd(new Date())?null:d}render()}
- else if(a==='cell')needParent(()=>openCell(id,b.dataset.d));
+ else if(a==='cell')needParent(()=>{const f=findItem(id);if(!f)return;const ds=b.dataset.d,p=Math.abs(+f.it.pts||1),lose=f.s.kind==='lose';
+  const had=S.stars.filter(x=>x.who===kidSel&&x.item===f.it.id&&x.date===ds&&x.kind!=='redeem');
+  if(had.length){S.stars=S.stars.filter(x=>!had.includes(x));render();if(mode==='local')saveLocal();else had.forEach(x=>db.collection('stars').doc(x.id).delete().catch(fail));beep('lose');toast(`Took back ${lose?'':'+'}${lose?'−':''}${p} for ${f.it.label}${ds!==ymd(new Date())?` on ${short(ds)}`:''}`);return}
+  give({who:kidSel,item:f.it.id,section:f.s.id,label:f.it.label,pts:lose?-p:p,date:ds,ts:tsFor(ds),kind:lose?'lose':'earn'})});
  else if(a==='custom')needParent(()=>openCustom(b.dataset.k));
- else if(a==='redeem'){needParent(()=>{if(arm!=='r'+id){arm='r'+id;render();return}arm=null;const r=cfg().rewards.find(x=>x.id===id);if(!r)return;const sid=addStar({who:kidSel,label:r.label,pts:-(+r.cost),date:ymd(new Date()),ts:Date.now(),kind:'redeem'});beep('reward');burst('Enjoy!',false,true);toast('Enjoy: '+r.label,sid)})}
+ else if(a==='redeem'){needParent(()=>{if(arm!=='r'+id){arm='r'+id;render();return}arm=null;const r=bd(kidSel).rewards.find(x=>x.id===id);if(!r)return;const sid=addStar({who:kidSel,label:r.label,pts:-(+r.cost),date:ymd(new Date()),ts:Date.now(),kind:'redeem'});beep('reward');burst('Enjoy!',false,true);toast('Enjoy: '+r.label,sid)})}
  else if(a==='undo'){needParent(()=>{if(arm!=='u'+id){arm='u'+id;render();return}arm=null;delStar(id)})}
- else if(a==='addrow'){const l=b.dataset.l;draft[l].push(l==='kids'?{id:uid(),name:'',color:'Green'}:{id:uid(),label:'',cost:10});render(true)}
- else if(a==='additem'){draft.sections[+b.dataset.i].items.push({id:uid(),label:'',pts:1});render(true)}
- else if(a==='addsec'){draft.sections.push({id:uid(),name:'',kind:b.dataset.k,items:[{id:uid(),label:'',pts:1}]});render(true)}
- else if(a==='rm'){const l=b.dataset.l,i=+b.dataset.i;if(l==='sections'&&arm!=='rs'+i){arm='rs'+i;render(true);return}arm=null;at(draft,l).splice(i,1);render(true)}
+ else if(a==='addrow'){const l=b.dataset.l;if(l==='kids'){const src=draft.kids.find(k=>k.id===edK)||norm(STARTER).kids[0],used=draft.kids.map(k=>k.color),c=Object.keys(COL).find(n=>!used.includes(n))||'Green',nk={id:uid(),name:'',color:c,sections:JSON.parse(JSON.stringify(src.sections)),rewards:JSON.parse(JSON.stringify(src.rewards))};draft.kids.push(nk);edK=nk.id}else at(draft,l).push({id:uid(),label:'',cost:10});render(true)}
+ else if(a==='setkid'){edK=id;render(true)}
+ else if(a==='pwho'){progWho=id;render()}
+ else if(a==='additem'){draft.kids.find(k=>k.id===edK).sections[+b.dataset.i].items.push({id:uid(),label:'',pts:1});render(true)}
+ else if(a==='addsec'){draft.kids.find(k=>k.id===edK).sections.push({id:uid(),name:'',kind:b.dataset.k,items:[{id:uid(),label:'',pts:1}]});render(true)}
+ else if(a==='rm'){const l=b.dataset.l,i=+b.dataset.i;if(/sections$/.test(l)&&arm!=='rs'+i){arm='rs'+i;render(true);return}if(l==='kids'&&arm!=='rk'+i){arm='rk'+i;render(true);return}arm=null;at(draft,l).splice(i,1);render(true)}
  else if(a==='mv'){const list=at(draft,b.dataset.l),i=+b.dataset.i,j=i+(+b.dataset.n);if(j<0||j>=list.length)return;const t=list[i];list[i]=list[j];list[j]=t;render(true)}
  else if(a==='discard'){draft=null;render(true)}
  else if(a==='savefam'){const d=draft;if(d.pin&&!/^\d{4}$/.test(d.pin)){toast('PIN must be 4 digits, or blank');return}
-  d.kids=d.kids.filter(m=>m.name.trim());d.rewards=d.rewards.filter(r=>r.label.trim());
-  d.sections=d.sections.map(s=>Object.assign(s,{name:s.name.trim()||'Untitled',items:s.items.filter(it=>it.label.trim()).map(it=>Object.assign(it,{pts:Math.abs(+it.pts||1)}))}));
+  d.kids=d.kids.filter(m=>m.name.trim());if(!d.kids.length){toast('Add at least one kid with a name');return}
+  d.kids.forEach(k=>{k.name=k.name.trim();k.rewards=k.rewards.filter(r=>r.label.trim()).map(r=>Object.assign(r,{cost:Math.max(1,+r.cost||1)}));
+   k.sections=k.sections.map(s=>Object.assign(s,{name:s.name.trim()||'Untitled',items:s.items.filter(it=>it.label.trim()).map(it=>Object.assign(it,{pts:Math.abs(+it.pts||1)}))}))});
   saveCfg(norm(d));toast('Saved')}
  else if(a==='clearsample'){if(arm!=='cs'){arm='cs';render(true);return}arm=null;S.stars.filter(x=>x.sample).forEach(x=>delStar(x.id));saveCfg(norm(Object.assign({},draft||cfg(),{sample:false})));toast('Sample stars removed')}
  else if(a==='clearall'){if(arm!=='ca'){arm='ca';render(true);return}arm=null;S.stars.slice().forEach(x=>delStar(x.id));toast('Star history cleared')}
@@ -607,34 +702,63 @@ function monthCompare(cur,prev,y,W){
   if(W>=480||i%2===0)g+=`<text x="${x.toFixed(1)}" y="${H-6}" text-anchor="middle" class="ax">${MON[(m+i)%12]}</text>`});
  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Average stars a week by month"><line x1="0" x2="${W}" y1="${zero}" y2="${zero}" stroke="rgba(255,255,255,.35)"/>${g}</svg>`;
 }
+function famWeekBars(kids,y,W){
+ const m=syStartM(),start=monday(new Date(y,m,1)),stop=new Date(Math.min(new Date(y+1,m,1),new Date()));
+ const ws=[];for(let d=new Date(start);d<=stop;d=addD(d,7))ws.push(ymd(d));
+ if(!ws.length)return '';
+ const per=kids.map(k=>({k,w:yearStats(S.stars.filter(s=>s.who===k.id),y).weeks}));
+ const up=w=>per.reduce((t,p)=>t+(p.w[w]?p.w[w].up:0),0),dnv=w=>per.reduce((t,p)=>t+(p.w[w]?p.w[w].dn:0),0);
+ const H=230,top=16,bot=26,mid=top+(H-top-bot)*0.68,max=Math.max(4,...ws.map(up)),maxd=Math.max(2,...ws.map(dnv));
+ const su=(mid-top)/max,sd=(H-bot-mid)/Math.max(maxd,max*0.47),step=(W-8)/ws.length,bw=Math.max(2,Math.min(18,step*0.7));
+ let g='',lab='',lastM=-1;
+ ws.forEach((w,i)=>{const x=(4+i*step+(step-bw)/2).toFixed(1);let yy=mid;
+  per.forEach(p=>{const v=p.w[w]?p.w[w].up:0;if(!v)return;const h=v*su;yy-=h;g+=`<rect x="${x}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${col(p.k)}"><title>${esc(p.k.name)}, week of ${short(w)}: +${v}</title></rect>`});
+  const dv=dnv(w);if(dv)g+=`<rect x="${x}" y="${mid.toFixed(1)}" width="${bw.toFixed(1)}" height="${(dv*sd).toFixed(1)}" rx="1.5" fill="#ff6b8b"><title>Week of ${short(w)}: −${dv}</title></rect>`;
+  const d=pd(w);if(d.getMonth()!==lastM&&d.getDate()<=7){lastM=d.getMonth();if(W>=520||lastM%2===m%2)lab+=`<text x="${(4+i*step).toFixed(1)}" y="${H-6}" class="ax">${MON[lastM]}</text>`}});
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Family stars earned and lost each week"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="rgba(255,255,255,.35)"/><text x="${W-4}" y="12" text-anchor="end" class="ax">${max} ★ best family week</text>${g}${lab}</svg>`;
+}
 function progress(){
  if(!parent)return '<div class="card"><h2>Progress is for grown-ups</h2><p>Tap Grown-ups and enter the PIN to see the school-year report.</p></div>';
  const kids=cfg().kids;if(!kids.length)return '<div class="card"><h2>No one on the chart yet</h2></div>';
- if(!kids.some(k=>k.id===kidSel))kidSel=kids[0].id;
- const k=kidOf(kidSel),mine=S.stars.filter(s=>s.who===kidSel),nowY=syOf(new Date());
+ if(progWho==null||(progWho!=='fam'&&!kidOf(progWho))||(progWho==='fam'&&kids.length<2))progWho=kids.length>1?'fam':kids[0].id;
+ const fam=progWho==='fam',k=fam?null:kidOf(progWho),ids=kids.map(x=>x.id);
+ const mine=fam?S.stars.filter(s=>ids.includes(s.who)):S.stars.filter(s=>s.who===progWho),nowY=syOf(new Date());
  const ys=[...new Set(mine.map(s=>syOf(pd(s.date))).concat([nowY]))].sort((a,b)=>b-a);
  if(progYear==null||!ys.includes(progYear))progYear=nowY;
  const y=progYear,cur=yearStats(mine,y),prevHas=ys.includes(y-1),prev=prevHas?yearStats(mine,y-1):null;
- const isNow=y===nowY,tn=new Date(),cut=ymd(new Date(tn.getFullYear()-1,tn.getMonth(),tn.getDate())),pt=prev&&isNow?yearStats(mine.filter(s=>s.date<=cut),y-1):prev,vs=`vs ${isNow?'same point in ':''}${syLabel(y-1)}`;
+ const isNow=y===nowY,tn=new Date(),cut=ymd(new Date(tn.getFullYear()-1,tn.getMonth(),tn.getDate())),ptOf=L=>prevHas?(isNow?yearStats(L.filter(s=>s.date<=cut),y-1):yearStats(L,y-1)):null,pt=ptOf(mine),vs=`vs ${isNow?'same point in ':''}${syLabel(y-1)}`;
  const W=Math.max(300,Math.min(1180,($('#main').clientWidth||900)-40));
  const chg=(a,b)=>pt&&b?`<span class="chg ${a>=b?'up':'down'}">${a>=b?'▲':'▼'} ${Math.abs(Math.round((a-b)/b*100))}% ${vs}</span>`:'';
- const pick=kids.length>1?`<div class="chips">${kids.map(m=>`<button class="chip" data-a="kid" data-id="${esc(m.id)}" aria-pressed="${m.id===kidSel}"><i class="dot" style="background:${col(m)}"></i>${esc(m.name)}</button>`).join('')}</div>`:'';
+ const pick=kids.length>1?`<div class="chips">${[`<button class="chip" data-a="pwho" data-id="fam" aria-pressed="${fam}">★ Family</button>`].concat(kids.map(m=>`<button class="chip" data-a="pwho" data-id="${esc(m.id)}" aria-pressed="${m.id===progWho}"><i class="dot" style="background:${col(m)}"></i>${esc(m.name)}</button>`)).join('')}</div>`:'';
  const yrs=`<div class="chips">${ys.map(v=>`<button class="chip" data-a="pyear" data-id="${v}" aria-pressed="${v===y}">School year ${syLabel(v)}</button>`).join('')}</div>`;
  const rate=cur.days?Math.round(cur.good/cur.days*100):0,prate=pt&&pt.days?Math.round(pt.good/pt.days*100):0;
- const secName=id=>{const s=cfg().sections.find(x=>x.id===id);return s?s.name:id==='custom'?'Bonus & take-aways':'Removed section'};
- const secIds=[...new Set(Object.keys(cur.sec).concat(prev?Object.keys(prev.sec):[]))];
- const secRows=secIds.map(id=>`<tr><td>${esc(secName(id))}</td><td class="n">${fmt(cur.sec[id]||0)}</td>${prev?`<td class="n">${fmt(prev.sec[id]||0)}</td>`:''}</tr>`).join('')||`<tr><td colspan="3" class="empty">No stars yet this school year.</td></tr>`;
  const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([l,c])=>`<li><span>${esc(l)}</span><b>×${c}</b></li>`).join('')||'<li class="empty">None yet</li>';
  const best=cur.best?`+${cur.best.net} · week of ${short(cur.best.w)}`:'—';
- return `${pick}<div class="bar1"><div><h2>${esc(k.name)}’s school year</h2><p class="hint" style="margin:2px 0 0">Stored only on this iPad. School year starts in ${MON[syStartM()]} (change in Settings).</p></div></div>${yrs}
- <div class="kpis">
-  <div class="kpi card"><span>Stars earned</span><b>${cur.up}</b>${chg(cur.up,pt&&pt.up)}</div>
+ const head=`${pick}<div class="bar1"><div><h2>${fam?'Family':esc(k.name)+'’s'} school year</h2><p class="hint" style="margin:2px 0 0">${fam?`All ${kids.length} kids together, with each kid side by side below. `:''}Stored only on this iPad. School year starts in ${MON[syStartM()]} (change in Settings).</p></div></div>${yrs}`;
+ const kpis=`<div class="kpis">
+  <div class="kpi card"><span>${fam?'Family stars earned':'Stars earned'}</span><b>${cur.up}</b>${chg(cur.up,pt&&pt.up)}</div>
   <div class="kpi card"><span>Stars lost</span><b class="minus">${cur.dn}</b>${pt&&pt.dn?`<span class="chg ${cur.dn<=pt.dn?'up':'down'}">${cur.dn<=pt.dn?'▼ fewer':'▲ more'} (${pt.dn} ${vs})</span>`:''}</div>
-  <div class="kpi card"><span>Good days</span><b>${rate}%</b><span class="sub">${cur.good} of ${cur.days} days with more stars than losses</span>${pt&&pt.days?`<span class="chg ${rate>=prate?'up':'down'}">${prate}% ${vs.replace('vs ','')}</span>`:''}</div>
-  <div class="kpi card"><span>Rewards traded</span><b>${cur.red.length}</b><span class="sub">Best week ${best}</span></div>
- </div>
+  <div class="kpi card"><span>Good days</span><b>${rate}%</b><span class="sub">${cur.good} of ${cur.days} days ${fam?'the family earned':'with'} more stars than ${fam?'it lost':'losses'}</span>${pt&&pt.days?`<span class="chg ${rate>=prate?'up':'down'}">${prate}% ${vs.replace('vs ','')}</span>`:''}</div>
+  <div class="kpi card"><span>Rewards traded</span><b>${cur.red.length}</b><span class="sub">Best ${fam?'family ':''}week ${best}</span></div>
+ </div>`;
+ const month=`<section class="card block"><h3>Month by month${prev?`: ${syLabel(y)} vs ${syLabel(y-1)}`:''}</h3><p class="hint" style="margin:0 0 8px">Average ${fam?'family ':''}stars a week in each month.${prev?' <span class="key g"></span>'+syLabel(y)+' <span class="key p"></span>'+syLabel(y-1):' Last year’s bars appear here once there’s a previous school year.'}</p><div class="scroll">${monthCompare(cur,prev,y,W)}</div></section>`;
+ if(fam){
+  const rowsK=kids.map(m=>{const L=S.stars.filter(s=>s.who===m.id),c=yearStats(L,y),p0=ptOf(L),r=c.days?Math.round(c.good/c.days*100):0,share=cur.up?Math.round(c.up/cur.up*100):0;
+   const ch=p0&&p0.up?`<span class="chg ${c.up>=p0.up?'up':'down'}">${c.up>=p0.up?'▲':'▼'} ${Math.abs(Math.round((c.up-p0.up)/p0.up*100))}%</span>`:'<span class="sub">—</span>';
+   return `<tr><td><button class="kidlink" data-a="pwho" data-id="${esc(m.id)}"><i class="dot" style="background:${col(m)}"></i>${esc(m.name)}</button><div class="share"><i style="width:${share}%;background:${col(m)}"></i></div></td><td class="n">+${c.up}</td><td class="n minus">−${c.dn}</td><td class="n">${r}%</td><td class="n">${c.red.length}</td><td class="n">${ch}</td></tr>`}).join('');
+  const key=kids.map(m=>`<span class="key" style="background:${col(m)}"></span>${esc(m.name)}`).join(' ');
+  return `${head}${kpis}
+ <section class="card block"><h3>Each kid</h3><p class="hint" style="margin:0 0 8px">Tap a name to open that kid’s own report. The bar shows their share of the family’s stars.</p><div class="scroll"><table class="ptab kidtab"><thead><tr><th>Kid</th><th class="n">Earned</th><th class="n">Lost</th><th class="n">Good days</th><th class="n">Rewards</th><th class="n">${vs.replace('vs ','Earned vs ')}</th></tr></thead><tbody>${rowsK}</tbody></table></div></section>
+ <section class="card block"><h3>Week by week</h3><p class="hint" style="margin:0 0 8px">Each kid’s stars stack up in their color: ${key}. Pink below the line is stars lost.</p><div class="scroll">${famWeekBars(kids,y,W)||'<p class="empty">No weeks yet.</p>'}</div></section>
+ ${month}
+ <div class="cols block"><section class="card"><h3>Most earned in the family</h3><ul class="toplist">${top(cur.items,6)}</ul></section><section class="card"><h3>Needs work most</h3><ul class="toplist">${top(cur.oops,6)}</ul></section></div>`;
+ }
+ const secName=id=>{const s=bd(progWho).sections.find(x=>x.id===id);return s?s.name:id==='custom'?'Bonus & take-aways':'Removed section'};
+ const secIds=[...new Set(Object.keys(cur.sec).concat(prev?Object.keys(prev.sec):[]))];
+ const secRows=secIds.map(id=>`<tr><td>${esc(secName(id))}</td><td class="n">${fmt(cur.sec[id]||0)}</td>${prev?`<td class="n">${fmt(prev.sec[id]||0)}</td>`:''}</tr>`).join('')||`<tr><td colspan="3" class="empty">No stars yet this school year.</td></tr>`;
+ return `${head}${kpis}
  <section class="card block"><h3>Week by week</h3><p class="hint" style="margin:0 0 8px">Gold above the line is stars earned, pink below is stars lost.</p><div class="scroll">${weekBars(cur,y,W)||'<p class="empty">No weeks yet.</p>'}</div></section>
- <section class="card block"><h3>Month by month${prev?`: ${syLabel(y)} vs ${syLabel(y-1)}`:''}</h3><p class="hint" style="margin:0 0 8px">Average stars a week in each month.${prev?' <span class="key g"></span>'+syLabel(y)+' <span class="key p"></span>'+syLabel(y-1):' Last year’s bars appear here once there’s a previous school year.'}</p><div class="scroll">${monthCompare(cur,prev,y,W)}</div></section>
+ ${month}
  <div class="cols block">
   <section class="card"><h3>By section</h3><table class="ptab"><thead><tr><th>Section</th><th class="n">${syLabel(y)}</th>${prev?`<th class="n">${syLabel(y-1)}</th>`:''}</tr></thead><tbody>${secRows}</tbody></table></section>
   <section class="card"><h3>Most earned</h3><ul class="toplist">${top(cur.items,6)}</ul><h3 class="block">Needs work most</h3><ul class="toplist">${top(cur.oops,4)}</ul></section>
@@ -670,6 +794,20 @@ function importBackup(file){
  const bn=$('#bunting');bn.setAttribute('viewBox','0 0 1000 30');bn.innerHTML=`<path d="M0 4 Q500 12 1000 4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>${flags}`;
  const rc=['#ff7aa2','#ffa94d','#ffe066','#7ee08a','#6fc3ff','#b48cff'];let n=0;
  $('#ttl').innerHTML=$('#ttl').textContent.split(' ').map(w=>`<span class="w" aria-hidden="true">${[...w].map(ch=>`<span style="color:${rc[n++%6]}">${esc(ch)}</span>`).join('')}</span>`).join(' ');}
+/* shooting stars: one every few seconds, at random, behind the board */
+(function shootLoop(){
+ const sky=$('#sky'),calmNow=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!sky||!sky.animate)return;
+ const one=()=>{const W=innerWidth,H=innerHeight,el=document.createElement('i');el.className='shoot';
+  const len=90+Math.random()*110,th=18+Math.random()*22,right=Math.random()<.5,a=right?th:180-th,dist=Math.min(W,H)*(.45+Math.random()*.35),dur=900+Math.random()*700;
+  const x=right?Math.random()*W*.6:W*.4+Math.random()*W*.6,y=Math.random()*H*.45;
+  el.style.width=len+'px';sky.appendChild(el);
+  const base=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px) rotate(${a.toFixed(1)}deg)`;
+  const an=el.animate([{transform:base+' translateX(0) scaleX(.2)',opacity:0},{transform:base+` translateX(${(dist*.2).toFixed(0)}px) scaleX(1)`,opacity:1,offset:.2},{transform:base+` translateX(${dist.toFixed(0)}px) scaleX(.5)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.25,.6,.4,1)'});
+  an.onfinish=()=>el.remove()};
+ const tick=()=>{if(!document.hidden&&!calmNow()){one();if(Math.random()<.2)setTimeout(one,250+Math.random()*400)}setTimeout(tick,2500+Math.random()*5500)};
+ setTimeout(tick,1500);
+})();
 render();
 mode='local';
 try{const j=JSON.parse(localStorage.getItem('starchart')||'null');if(j&&j.cfg)S={cfg:norm(j.cfg),stars:arr(j.stars)}}catch(e){}
